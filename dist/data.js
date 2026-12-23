@@ -121,3 +121,26 @@ export const CHATS={
  ['mei',row('我的啦。我去拿个东西，两分钟。','Mine lah. Just grabbing something. Two minutes.','Saya punya lah. Ambil barang sekejap, dua minit.','என்னோடதுதான். ஒரு பொருள் எடுக்கணும். ரெண்டு நிமிஷம்.')],
  ['lin',row('Mei 姨，你两分钟前发的照片怎么在云顶？','Aunty, why does your photo from two minutes ago say Genting Highlands?','Aunty, kenapa gambar dua minit tadi kat Genting?','ஆன்ட்டி, ரெண்டு நிமிஷம் முன்னாடி போட்ட படத்தில் ஏன் கெந்திங் என்று இருக்கு?')]]
 };
+Object.assign(UI,{
+ arcade:row('车棚挑战','Porch challenges','Cabaran anjung','வாசல் சவால்கள்'),
+ hunt:row('雨夜自助餐','Kelkatu buffet','Bufet kelkatu','ஈசல் விருந்து'),
+ relay:row('飞檐走壁','Ceiling sprint','Pecut siling','கூரைப் பந்தயம்'),
+ oyen:row('Oyen 来了！','Oyen strikes!','Oyen datang!','ஓயன் வருது!'),
+ huntTip:row('50 秒抓 12 只。靠近光圈按空格抓虫，连抓加分，每 3 只换位置。','12 termites in 50s. Space near the ring. Chain catches for points. Swarm moves every 3.','12 kelkatu dalam 50s. Tekan Space dekat bulatan. Kawanan berpindah setiap 3 tangkapan.','50 வினாடியில் 12 ஈசல்கள். வளையம் அருகில் Space அழுத்து. 3 பிடித்ததும் இடம் மாறும்.'),
+ relayTip:row('60 秒穿过 7 个光圈。贴墙往上爬，沿天花板过街，按 F 落地。','7 rings in 60s. Run up the wall, cross the ceiling, press F to land.','7 gelung dalam 60s. Panjat dinding, lintas siling, tekan F untuk turun.','60 வினாடியில் 7 வளையங்கள். சுவரில் ஏறி கூரையைக் கடந்து F அழுத்தி இறங்கு.'),
+ oyenTip:row('45 秒抢 6 条江鱼仔。避开红圈，按 Q 叫一声让橘猫扑空。','6 anchovies in 45s. Dodge the red circle. Chirp with Q to distract Oyen.','6 ikan bilis dalam 45s. Elak bulatan merah. Tekan Q untuk alih perhatian Oyen.','45 வினாடியில் 6 நெத்திலி. சிவப்பு வட்டம் தவிர். Q அழுத்திப் பூனையைத் திசைதிருப்பு.'),
+ bestRun:row('最佳','Best','Terbaik','சிறந்தது'),
+ again:row('再来一局','Play again','Main lagi','மீண்டும் விளையாடு'),
+ wonRun:row('挑战成功！','Challenge cleared!','Berjaya!','வெற்றி!'),
+ lostRun:row('时间到啦','Time’s up','Masa tamat','நேரம் முடிந்தது'),
+ claw:row('被猫扑到！回到安全角落','Caught! Back to safety','Kena tangkap! Balik ke sudut','பிடிபட்டாய்! பாதுகாப்பான இடத்துக்குத் திரும்பு'),
+ dodge:row('快躲！','Dodge!','Elak!','விலகு!'),
+ decoy:row('Oyen 扑空了！','Fooled Oyen!','Oyen tertipu!','ஓயன் ஏமாந்தது!'),
+ squad:row('壁虎伙伴','Cicak crew','Geng cicak','பல்லி நண்பர்கள்'),
+ join:row('招募','Recruit','Ajak','சேர்க்க'),
+ joined:row('加入了！靠近虫群会帮忙抓虫。','joined! Get near a swarm for help.','dah ikut! Dekati kelkatu untuk bantuan.','சேர்ந்தது! ஈசல் அருகில் உதவும்.'),
+ assist:row('帮你抓了一只！','caught one for you!','tolong tangkap satu!','ஒன்றைப் பிடித்தது!'),
+ crewTip:row('小地图的青点是伙伴，靠近按 E 招募。','Find teal dots on the map. Press E nearby to recruit.','Cari titik hijau biru. Tekan E untuk ajak.','வரைபடத்தில் பச்சை புள்ளி அருகில் E அழுத்து.'),
+ upRun:row('往上爬','Climb up','Panjat','மேலே ஏறு'),
+ downRun:row('落地','Drop down','Turun','கீழே இறங்கு')
+});

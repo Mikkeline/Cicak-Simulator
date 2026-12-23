@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 const css=readFileSync('dist/style.css','utf8');
-const js=['engine','data','scene','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
+const js=['engine','data','scene','porch','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
 const html=readFileSync('dist/index.html','utf8').replace('<link rel="stylesheet" href="style.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="game.js"></script>',()=>`<script>\n(()=>{\n${js}\n})();\n</script>`);
 writeFileSync('dist/Cicak-Stories.html',html);
 console.log(`Standalone build: ${Buffer.byteLength(html)} bytes; no external dependencies.`);

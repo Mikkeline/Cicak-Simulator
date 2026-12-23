@@ -2,7 +2,7 @@ import {Mesh,V} from './engine.js';
 const C={wall:[.72,.73,.61],trim:[.28,.4,.34],wood:[.33,.23,.15],dark:[.12,.2,.19],tile:[.57,.58,.48],metal:[.31,.39,.37],cream:[.81,.78,.61],green:[.29,.42,.29]};
 export const obstacles=[];
 function solid(m,p,s,c,collision=true,yaw=0){m.box(p,s,c,yaw);if(collision&&p[1]-s[1]/2<.4)obstacles.push({x:p[0],z:p[2],w:s[0]/2+.13,d:s[2]/2+.13,h:p[1]+s[1]/2})}
-export function buildHouse(home=0){
+export function buildHouse(home=0,arcade=false){
  obstacles.length=0;
  const m=new Mesh(),accent=[[.69,.29,.2],[.15,.51,.47],[.35,.4,.69]][home];
  C.wall=[[.84,.75,.6],[.65,.79,.72],[.76,.75,.87]][home];
@@ -40,6 +40,7 @@ export function buildHouse(home=0){
  for(let z=6.5;z<13;z++)for(let x=-4.5;x<5;x++)m.box([x,-.055,z],[.98,.1,.98],(x+z)%2?[.54,.54,.5]:[.61,.61,.56]);
  for(let z=6.3;z<13;z+=1.25)m.box([0,3.58,z],[10,.14,.09],C.trim);
  // Compact hatchback, wheels and window pillars.
+ if(!arcade){
  const car=hand*2.55,paint=[[.68,.18,.13],[.72,.78,.79],[.2,.38,.56]][home];
  solid(m,[car,.58,9.6],[1.95,.69,4.05],paint);
  m.box([car,1.1,9.36],[1.73,.77,2.45],[.13,.23,.27]);
@@ -55,6 +56,7 @@ export function buildHouse(home=0){
   m.box([car+side*.65,.7,7.56],[.44,.14,.05],[.81,.13,.08]);
  }
  m.box([car,.49,11.65],[.68,.17,.045],C.dark);
+ }
  m.box([0,.01,5.49],[2,.025,.64],accent);
  for(let i=0;i<6;i++)m.box([-.85+i*.34,.029,5.49],[.045,.01,.54],C.cream);
  if(home===0){
@@ -159,4 +161,4 @@ export function human(m,person,time,alert=false){let p=person.pos;let bob=Math.s
  let sway=Math.sin(time*2+person.pos[0])*.07;for(let s of [-1,1]){let a=[s*.25,1.18,0],b=[s*.34,.95,-.07],c=alert&&s===1?[.38,1.52,-.28]:[s*.25,.93+sway,-.3];m.tube(a,b,.068,shirt,6);m.tube(b,c,.052,skin,6);m.sphere(c,[.055,.065,.04],skin,6,4);if(alert&&s===1)m.sphere([.38,1.6,-.28],[.1,.16,.035],[.3,.41,.31],8,4)}
  m.transform=null}
 export const LIGHTS=[[4.72,1.8,-4.7],[-4.72,1.6,4.6]];
-export function insects(m,time,light,low,skip=-1){let center=LIGHTS[light],count=low?16:25;let positions=[];for(let i=0;i<count;i++){if(i===skip)continue;let a=time*(.8+i%3*.18)+i*2.4,r=.28+(i%5)*.11,p=[center[0]+Math.cos(a)*r,center[1]+Math.sin(a*1.7+i)*.48,center[2]+Math.sin(a)*r];p[0]=Math.max(-4.85,Math.min(4.85,p[0]));positions.push(p);let col=[.89,.81,.53];m.tube(V.add(p,[0,0,-.025]),V.add(p,[0,0,.025]),.008,[.32,.26,.16],4);let wing=.045+Math.sin(time*32+i)*.012;m.quad(V.add(p,[-wing,0,-.04]),V.add(p,[wing,0,-.04]),V.add(p,[.02,.009,.035]),V.add(p,[-.02,.009,.035]),col)}return positions}
+export function insects(m,time,light,low,skip=-1,center=LIGHTS[light]){let count=low?16:25;let positions=[];for(let i=0;i<count;i++){if(i===skip)continue;let a=time*(.8+i%3*.18)+i*2.4,r=.28+(i%5)*.11,p=[center[0]+Math.cos(a)*r,center[1]+Math.sin(a*1.7+i)*.48,center[2]+Math.sin(a)*r];p[0]=Math.max(-4.85,Math.min(4.85,p[0]));positions.push(p);let col=[.89,.81,.53];m.tube(V.add(p,[0,0,-.025]),V.add(p,[0,0,.025]),.008,[.32,.26,.16],4);let wing=.045+Math.sin(time*32+i)*.012;m.quad(V.add(p,[-wing,0,-.04]),V.add(p,[wing,0,-.04]),V.add(p,[.02,.009,.035]),V.add(p,[-.02,.009,.035]),col)}return positions}

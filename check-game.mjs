@@ -13,8 +13,8 @@ let spoken=[];
 const speechSynthesis={getVoices:()=>['zh-CN','zh-MY','zh-HK','en-GB','ms-MY','ta-MY'].map(lang=>({lang,name:lang})),cancel(){},speak:u=>spoken.push(u),addEventListener(){}};
 context.speechSynthesis=context.window.speechSynthesis=speechSynthesis;
 context.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
-const source=['engine','data','scene','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
-vm.createContext(context);vm.runInContext(source+`\n globalThis.test={get:()=>({p,n,tail,screen,state,first,light,home,locals,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextNight,action,targets,ui:updateText};`,context);
+const source=['engine','data','scene','porch','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
+vm.createContext(context);vm.runInContext(source+`\n globalThis.test={beginRound,clearRound,arcade,pals,get:()=>({p,n,tail,screen,state,first,light,home,locals,round,trail,yaw,vp:renderer.vp,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextNight,action,targets,ui:updateText};`,context);
 const g=context.test;
 g.start();assert.equal(g.get().screen,'play');
 g.render();assert.ok(buffers>=3);
@@ -111,3 +111,60 @@ for(const person of g.people){
 }
 g.get().state.night=oldNight;
 console.log('PASS: six chat reveals, four subtitle languages, original-language speech selection and replay with mock voices');
+for(const b of g.pals){
+ if(g.get().state.pals.includes(b.name))continue;
+ g.visit(b.home);g.position([Math.sign(b.p[0])*4.55,.04,b.p[2]],[0,1,0]);
+ assert.equal(g.targets()?.buddy?.name,b.name);g.interact()
+}
+assert.equal(g.get().state.pals.length,6);
+g.visit(0);g.hold('w');for(let i=0;i<208;i++)g.tick(.02);g.release();g.render();
+assert.ok(g.get().trail.length>=49);
+g.get().state.caught=0;g.get().state.solved=false;
+g.position([4.72,1.8,-4.7],[-1,0,0]);g.render();g.tick(.1);assert.equal(g.get().state.caught,1);
+const episode=()=>JSON.stringify({...g.get().state,records:null});
+const snapshot=episode();
+g.arcade();g.beginRound('relay');g.hold('d');
+for(let i=0;i<460&&g.get().round.count<5;i++){
+ g.tick(.02);
+ if(i%8===0){g.render();assert.ok(g.get().vp[5]>0);assert.equal(g.get().vp[4],0)}
+}
+g.release();assert.equal(g.get().round.count,5);g.action('f');g.tick(.02);
+assert.equal(g.get().round.count,6);
+g.hold('s');g.hold('d');for(let i=0;i<80&&g.get().screen==="play";i++)g.tick(.02);g.release();
+g.hold('d');for(let i=0;i<50&&g.get().screen==='play';i++)g.tick(.02);g.release();
+assert.equal(g.get().screen,'result');assert.equal(g.get().round.count,7);
+g.beginRound('hunt');
+for(let i=0;i<12;i++){
+ const [x,,z]=g.get().round.target;g.position([x,.04,z],[0,1,0]);g.tick(.62);g.render();g.catch()
+}
+assert.equal(g.get().screen,'result');assert.equal(g.get().round.count,12);
+g.beginRound('oyen');g.tick(2.7);g.render();assert.equal(g.get().round.phase,'warn');
+g.chirp();g.tick(.36);assert.equal(g.get().round.phase,'stalk');
+g.tick(2);g.tick(1.2);g.tick(.36);assert.equal(g.get().p[0],-4.25);
+for(let i=0;i<6;i++){g.position(g.get().round.target.slice(),[0,1,0]);g.tick(.02);g.render()}
+assert.equal(g.get().screen,'result');assert.equal(g.get().round.count,6);
+g.beginRound('hunt');g.tick(51);assert.equal(g.get().screen,'result');g.clearRound();
+assert.equal(episode(),snapshot);
+g.start();
+for(const fp of [false,true]){
+ if(g.get().first!==fp)g.action('c');
+ for(const angle of [0,1.13,-2.5,Math.PI]){
+  g.turn(angle);g.position([0,.04,-5.84],[0,1,0]);
+  for(const step of [[0,0,-.1],[0,3.7,0],[0,0,19],[0,-4,0]]){
+   g.move(step);g.render();const {vp,yaw}=g.get();
+   assert.equal(yaw,angle);assert.equal(Math.abs(vp[4]),0);assert.ok(vp[5]>0)
+  }
+ }
+}
+console.log('PASS: both upright cameras, six recruits, trail and auto-catch, all three challenges, timeout, episode isolation');
+// Load the actual offline bundle with the mock browser. A module import or
+// missing bundled dependency should fail here even if the source tests passed.
+const standalone=readFileSync('dist/Cicak-Stories.html','utf8');
+const bundle=standalone.match(/<script>([\s\S]*?)<\/script>/)[1];
+const offline=vm.createContext({...context,localStorage:{getItem(){return null},setItem(){}}});
+vm.runInContext(bundle,offline);
+elements.get('#arcadeBtn').onclick();
+assert.equal(elements.get('#events').children.length,3);
+elements.get('#events').children[0].onclick();
+assert.ok(elements.get('#raceTime').textContent.includes('50'));
+console.log('PASS: offline HTML boot and challenge menu in mock browser');

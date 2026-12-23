@@ -26,7 +26,7 @@ export class Renderer{
   if(reach>0.0){
    float depth=dot(relative,toPlayer);
    float ahead=dot(relative-toPlayer*reach,support);
-   if(depth<reach && ahead>0.012){
+   if(depth<reach && (ahead>0.012 || dot(toPlayer,support)>-0.1)){
     vec3 offset=relative-toPlayer*depth;
     float r=0.47+0.13*(reach-depth);
     float ratio=dot(offset,offset)/(r*r);

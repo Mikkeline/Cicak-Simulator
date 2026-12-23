@@ -34,3 +34,20 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 .thread>div:nth-child(odd){margin-left:auto;background:#354831;border-radius:12px 2px 12px 12px}
 .thread b,.thread small{display:block;font-size:12px;margin-bottom:3px;color:#f5ce93}
 .thread small{color:#cedac9}
+#arcadeBtn{color:#ffe1a0;border-color:#e0b66d88;background:#423d2977}
+#events button{padding:14px 16px;text-align:left;border:1px solid #bbd1b644;border-radius:10px;display:block;background:#22453b;color:var(--cream);width:100%;margin:10px 0}
+#events button:hover,#events button:focus-visible{background:#30594a;border-color:var(--mint)}
+#events b{color:var(--amber);font-size:16px}
+#events small{display:block;line-height:1.55;margin-top:5px;color:#d7e5d1}
+#events span{float:right;font-size:12px}
+#roundScore{font-size:18px;color:var(--amber);line-height:1.8}
+#crewCount,#roster{font-size:12px;color:#94edd2;line-height:1.65}
+#roster{margin-bottom:14px;white-space:pre-line}
+#raceHud{position:absolute;top:85px;left:50%;transform:translateX(-50%);padding:10px 16px;text-align:center;border-radius:12px;white-space:nowrap;max-width:97vw}
+#raceTime{font-size:20px;font-variant-numeric:tabular-nums;color:#ffdf93;margin-right:14px}
+#raceNav{display:block;margin-top:4px;color:#c4f4d0}
+#hud.racing :is(.mission,.map,.status,.weather>div,.rain-icon,#streetBtn,.key-guide,#touchInteract,#hint){display:none}
+#hud.racing #toast{top:33%}
+#hud.racing .weather{margin-left:auto}
+#welcome .intro{margin-block:auto}
+@media(max-width:700px),(max-height:540px){#raceHud{top:9px;font-size:12px;padding:6px 10px}#raceTime{font-size:15px}#hud.racing .brand{visibility:hidden}#hud.racing #toast{top:24%}}
