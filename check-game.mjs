@@ -1,0 +1,86 @@
+// Logic tests with mocked DOM/WebGL. These do not substitute for visual browser QA.
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+let buffers=0;
+const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>({}),createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),bufferData:(_,data)=>{assert.ok([...data].every(Number.isFinite));buffers++}}, {get:(t,k)=>k in t?t[k]:k.toUpperCase()===k?1:()=>{}});
+class Element{constructor(){this.children=[];this.style={};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.clientWidth=1280;this.clientHeight=720;this.width=1280;this.height=720;this.textContent='';this.value='';this.type=''}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}addEventListener(){}getContext(type){return type==='2d'?new Proxy({},{get:()=>()=>{}}):gl}}
+const elements=new Map();const document={documentElement:{},querySelector(s){if(!elements.has(s))elements.set(s,new Element());return elements.get(s)},querySelectorAll(){return[]},createElement(){return new Element()},createTextNode(text){return text},addEventListener(){}};
+const store=new Map();let playing;
+class FakeAudio{constructor(src){this.src=src;playing=this}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}}
+const context={Audio:FakeAudio,URL:{createObjectURL:f=>f.name,revokeObjectURL(){}},document,window:{addEventListener(){}},console,devicePixelRatio:1,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},requestAnimationFrame(){},setTimeout(){},confirm:()=>true};
+const source=['engine','data','scene','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
+vm.createContext(context);vm.runInContext(source+`\n globalThis.test={get:()=>({p,n,tail,screen,state,first,light,home,locals,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextNight,action,targets,ui:updateText};`,context);
+const g=context.test;
+g.start();assert.equal(g.get().screen,'play');
+g.render();assert.ok(buffers>=3);
+g.position([0,.04,-5.84],[0,1,0]);g.move([0,0,-.1]);assert.equal(g.get().n[2],1);
+g.move([0,3.7,0]);assert.equal(g.get().n[1],-1);
+g.move([0,0,19]);assert.equal(g.get().n[2],-1);
+g.move([0,-4,0]);assert.equal(g.get().n[1],1);
+g.position([-3,.04,1],[0,1,0]);g.move([-.4,0,0]);assert.equal(g.get().p[0],-3);
+g.position([-3,.04,-1.2],[0,1,0]);g.move([0,0,-.5]);assert.equal(g.get().n[2],1);g.action('f');assert.equal(g.get().n[1],1);
+for(const z of [-1.5,3.5,6])for(const side of [-1,1]){
+ g.position([3,.04,z+.35*side],[0,1,0]);g.turn(0);g.hold(side>0?'w':'s');
+ for(let frame=0;frame<30;frame++)g.tick(.016);
+ assert.equal(g.get().n[2],side);assert.ok(g.get().p[1]>.35);g.release();g.tick(.016);
+ g.hold('s');for(let frame=0;frame<60;frame++)g.tick(.016);g.release();g.tick(.016);
+ assert.equal(g.get().n[1],1);assert.ok((g.get().p[2]-z)*side>.2);
+}
+g.position([3.3,.04,-4], [0,1,0]);g.action('f');assert.equal(g.get().n[0],-1);g.action('f');assert.equal(g.get().n[1],1);assert.ok(g.get().p[0]<3.74);
+
+// Hold down through landing, including at furniture and after camera rotation.
+for(const [pos,normal] of [[[0,1,12.86],[0,0,-1]],[[0,1,-5.86],[0,0,1]],[[4.86,1,-4],[-1,0,0]],[[-4.86,1,1],[1,0,0]]]){
+ g.position(pos,normal);g.turn(0);g.hold('s');
+ for(let frame=0;frame<100;frame++)g.tick(.016);
+ g.release();assert.equal(g.get().n[1],1,'floor after descent from '+pos);assert.equal(g.get().p[1],.04);
+ g.position(pos,normal);g.turn(Math.PI/2);g.hold('arrowdown');
+ for(let frame=0;frame<100;frame++)g.tick(.016);
+ g.release();assert.equal(g.get().n[1],1,'rotated wall controls');
+}
+// Go around either jamb without dropping from the wall, both directions.
+for(const z of [-1.5,3.5,6])for(const face of [-1,1])for(const side of [-1,1]){
+ g.position([side*3,.04,z+.35*face],[0,1,0]);g.move([0,0,-face*.18]);g.move([0,1.3,0]);
+ g.hold(side*face>0?'a':'d');
+ for(let frame=0;frame<122;frame++){g.tick(.016);assert.equal(g.get().n[1],0);assert.ok(g.get().p[1]>1)}
+ g.release();g.tick(.016);assert.equal(g.get().n[2],-face);assert.ok((g.get().p[2]-z)*face<0);
+}
+g.position([4.86,1,0],[-1,0,0]);g.hold('a');
+for(let frame=0;frame<460;frame++){g.tick(.016);assert.equal(g.get().n[1],0)}
+g.release();g.tick(.016);assert.ok(g.get().p[2]<-1.7,'continuous side wall to kitchen');
+g.action('c');assert.equal(g.get().first,true);g.render();g.action('c');assert.equal(g.get().first,false);
+g.position([4.72,1.8,-4.7],[-1,0,0]);g.render();for(let i=0;i<5;i++){g.tick(.6);g.render();g.catch()}assert.equal(g.get().state.caught,5);
+g.settings.ui='en';g.settings.sub='zh';g.ui();const aina=g.people.find(x=>x.id==='aina');g.open(aina);assert.equal(elements.get('#translation').textContent,g.stories[0].lines.aina.zh);assert.equal(elements.get('#spoken').textContent,g.stories[0].lines.aina.ms);g.close(false);assert.equal(g.get().state.clues.length,0);
+for(const person of g.people.filter(x=>g.stories[0].key.includes(x.id))){g.open(person);g.close(true)}assert.equal(g.get().state.clues.length,3);g.journal();const deduction=elements.get('#deduction');deduction.children[1+g.stories[0].correct].onclick();assert.equal(g.get().state.solved,true);
+g.drop();assert.equal(g.get().tail,false);assert.equal(g.get().p[0],-4.78);g.tick(181);assert.equal(g.get().tail,true);
+g.next();assert.equal(g.get().state.night,1);assert.equal(g.get().state.caught,0);assert.equal(g.get().state.clues.length,0);assert.equal(g.get().state.solved,false);assert.ok(g.get().state.collection.includes(0));
+g.position([1.9,.04,3.35],[0,1,0]);let before=g.get().light;g.interact();assert.notEqual(g.get().light,before);
+g.position([.9,.04,-2.15],[0,1,0]);assert.equal(g.targets().kind,'tin');g.interact();
+g.position([-4.75,.22,2.85],[1,0,0]);assert.equal(g.targets().kind,'friend');g.interact();
+for(const lang of ['zh','en','ms','ta']){g.settings.ui=lang;g.ui();assert.ok(elements.get('#voiceNote').textContent.length>10)}
+g.action('escape');assert.equal(g.get().screen,'pause');g.action('escape');assert.equal(g.get().screen,'play');
+assert.ok(store.size>0);
+elements.get('#voiceFiles').onchange({target:{files:[{name:'music-31s-945f119d0d25.wav',size:5952044}]}});
+g.open(g.people[0]);assert.equal(playing.currentTime,9);g.close(false);assert.ok(playing.paused);
+g.chirp();assert.equal(playing.currentTime,27);
+elements.get('#voiceFiles').onchange({target:{files:[{name:'ravi-2.mp3',size:4291}]}});
+g.open(g.people[2]);assert.equal(playing.src,'ravi-2.mp3');g.close(false);
+const clues=g.get().state.clues.length;
+for(let i of [0,1,2,0]){
+ g.visit(i);assert.equal(g.get().home,i);assert.equal(g.get().state.clues.length,clues);
+ assert.equal(g.get().locals[0].id,['mei','aina','ravi'][i]);
+ g.hold('w');for(let j=0;j<405;j++)g.tick(.016);g.release();g.tick(.016);
+ assert.ok(g.get().p[2]<4.6);assert.equal(g.get().n[1],1);
+ g.position([0,.04,12],[0,1,0]);g.interact();assert.equal(g.get().screen,'street');g.action('escape');
+}
+for(let surface of [[1,0,0],[0,1,0],[0,-1,0]]){
+ g.position([0,1.6,0],surface);
+ const eyes=[];
+ for(let angle of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+  g.turn(angle);g.render();eyes.push(g.get().eye.map(v=>v.toFixed(3)).join(','))
+ }
+ assert.equal(new Set(eyes).size,4)
+}
+console.log('PASS: three house entrances, camera angles, door frames in twelve directions, continuous traverse, imported clip selection and interruption with mock audio');
+console.log('PASS: finite render buffers, floor/wall/ceiling transitions, furniture/partition collision, both camera modes, bug catches, independent original/subtitle languages, clue collection, deduction, tail escape/regrowth, next-night reset, lamp/tin/friend interactions, four UI languages, pause/resume, persistence.');
+console.log('NOT VERIFIED: real GPU output, device frame rate, touch behavior, device voices, deployed hosting.');
