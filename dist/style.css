@@ -19,3 +19,18 @@
 #streetBtn{color:#f5efda;padding:10px 15px;border-radius:20px;font-size:14px;cursor:pointer}
 #streetBtn:hover{background:#306150}
 @media(max-width:700px){.brand{display:none}#streetBtn{font-size:12px;padding:8px 10px}}
+
+summary{cursor:pointer;color:var(--mint);padding:10px 0}
+.castRow{display:grid;grid-template-columns:minmax(68px,1fr) minmax(100px,1.65fr) 36px;gap:6px;align-items:center;margin:9px 0;font-size:13px}
+.castRow select{width:100%;min-width:0}
+.castRow button{background:var(--mint);color:var(--ink);border-radius:50%;height:36px}
+.replay{background:transparent;color:var(--amber);border:1px solid #ebc58155;padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+.replay:hover,.replay:focus-visible{background:#ebc58120}
+#subNext{float:right}
+#subtitle{display:flow-root}
+.thread{margin:10px 0 16px;padding:12px;background:#0d231e;border-radius:12px;text-align:left}
+.thread summary{cursor:pointer;color:#f5ce93;font-size:14px}
+.thread>div{width:fit-content;max-width:90%;margin:12px 0 0;padding:9px 14px;background:#244039;color:#f8f2df;border-radius:2px 12px 12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.thread>div:nth-child(odd){margin-left:auto;background:#354831;border-radius:12px 2px 12px 12px}
+.thread b,.thread small{display:block;font-size:12px;margin-bottom:3px;color:#f5ce93}
+.thread small{color:#cedac9}

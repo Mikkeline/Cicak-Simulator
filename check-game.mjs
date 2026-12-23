@@ -9,6 +9,10 @@ const elements=new Map();const document={documentElement:{},querySelector(s){if(
 const store=new Map();let playing;
 class FakeAudio{constructor(src){this.src=src;playing=this}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}}
 const context={Audio:FakeAudio,URL:{createObjectURL:f=>f.name,revokeObjectURL(){}},document,window:{addEventListener(){}},console,devicePixelRatio:1,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},requestAnimationFrame(){},setTimeout(){},confirm:()=>true};
+let spoken=[];
+const speechSynthesis={getVoices:()=>['zh-CN','zh-MY','zh-HK','en-GB','ms-MY','ta-MY'].map(lang=>({lang,name:lang})),cancel(){},speak:u=>spoken.push(u),addEventListener(){}};
+context.speechSynthesis=context.window.speechSynthesis=speechSynthesis;
+context.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
 const source=['engine','data','scene','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
 vm.createContext(context);vm.runInContext(source+`\n globalThis.test={get:()=>({p,n,tail,screen,state,first,light,home,locals,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextNight,action,targets,ui:updateText};`,context);
 const g=context.test;
@@ -61,10 +65,10 @@ for(const lang of ['zh','en','ms','ta']){g.settings.ui=lang;g.ui();assert.ok(ele
 g.action('escape');assert.equal(g.get().screen,'pause');g.action('escape');assert.equal(g.get().screen,'play');
 assert.ok(store.size>0);
 elements.get('#voiceFiles').onchange({target:{files:[{name:'music-31s-945f119d0d25.wav',size:5952044}]}});
-g.open(g.people[0]);assert.equal(playing.currentTime,9);g.close(false);assert.ok(playing.paused);
+g.open(g.people[0]);assert.equal(playing,undefined);g.close(false);
 g.chirp();assert.equal(playing.currentTime,27);
-elements.get('#voiceFiles').onchange({target:{files:[{name:'ravi-2.mp3',size:4291}]}});
-g.open(g.people[2]);assert.equal(playing.src,'ravi-2.mp3');g.close(false);
+elements.get('#voiceFiles').onchange({target:{files:[{name:'ravi-6.mp3',size:4291}]}});
+g.open(g.people[2]);assert.equal(playing.src,'ravi-6.mp3');g.close(false);assert.ok(playing.paused);
 const clues=g.get().state.clues.length;
 for(let i of [0,1,2,0]){
  g.visit(i);assert.equal(g.get().home,i);assert.equal(g.get().state.clues.length,clues);
@@ -84,3 +88,26 @@ for(let surface of [[1,0,0],[0,1,0],[0,-1,0]]){
 console.log('PASS: three house entrances, camera angles, door frames in twelve directions, continuous traverse, imported clip selection and interruption with mock audio');
 console.log('PASS: finite render buffers, floor/wall/ceiling transitions, furniture/partition collision, both camera modes, bug catches, independent original/subtitle languages, clue collection, deduction, tail escape/regrowth, next-night reset, lamp/tin/friend interactions, four UI languages, pause/resume, persistence.');
 console.log('NOT VERIFIED: real GPU output, device frame rate, touch behavior, device voices, deployed hosting.');
+
+const oldNight=g.get().state.night;
+g.settings.voice=true;
+for(const [i,episode] of g.stories.entries()){
+ const state=g.get().state;
+ state.night=i;state.collection=[i];state.solved=true;
+ for(const sub of ['zh','en','ms','ta']){
+  g.settings.sub=sub;g.journal();
+  const thread=elements.get('#chatArchive').children[1];
+  assert.ok(thread.open&&thread.children.length>=4);
+  for(const item of thread.children.slice(1))assert.ok(item.children.at(-1).length);
+  for(const person of g.people)assert.ok(episode.lines[person.id][sub]);
+ }
+}
+g.get().state.night=0;
+for(const person of g.people){
+ g.open(person);assert.equal(spoken.at(-1).lang,person.lang);
+ const before=spoken.length;
+ elements.get('#replaySlot').children[0].onclick({stopPropagation(){}});
+ assert.equal(spoken.length,before+1);g.close(false)
+}
+g.get().state.night=oldNight;
+console.log('PASS: six chat reveals, four subtitle languages, original-language speech selection and replay with mock voices');
