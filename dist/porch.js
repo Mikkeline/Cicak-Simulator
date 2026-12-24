@@ -8,6 +8,7 @@ export const games={
  mothHunt:{seconds:24,goal:6,mini:true},
  wallTrail:{seconds:48,goal:4,mini:true},
  nestGuard:{seconds:26,goal:10,mini:true},
+ duo:{seconds:40,goal:9,points:[[-2,.08,10],[1,.08,7.3],[3.8,.08,10.4],[-1,.08,11.9],[-3.6,.08,8],[2,.08,9.6],[-3.6,.08,11.4],[3,.08,7.5],[0,.08,11.7]]},
  oyen:{seconds:45,goal:6,points:[[-2,.08,10],[1,.08,7.3],[3.8,.08,10.4],[0,.08,12],[-3.6,.08,8],[2,.08,9.6]]}
 };
 export const pals=[
@@ -84,15 +85,23 @@ export function drawRound(m,round,time){
  const goal=round.target,mode=round.mode,gold=[1,.81,.22];
  hoop(m,goal,.52+.04*Math.sin(time*5),gold,goal[0]>4.7?0:1);
  if(mode==='hunt')m.tube([goal[0],.03,goal[2]],goal,.018,gold,5);
- if(mode!=='oyen')return;
+ if(mode!=='oyen'&&mode!=='duo')return;
  const fish=V.add(goal,[0,.12+.04*Math.sin(time*5),0]);
  m.sphere(fish,[.23,.068,.065],[.98,.92,.66],8,4);
  m.tube(V.add(fish,[-.15,0,0]),V.add(fish,[-.3,0,0]),.02,gold,4,.105);
- const {cat,aim,phase}=round;
- if(phase==='warn')hoop(m,aim,.97,[1,.17,.08]);
+ drawCat(m,round,time);
+ if(round.partner)drawCat(m,round.partner,time)
+}
+function drawCat(m,hunter,time){
+ const {cat,aim,phase,intercept}=hunter;
+ if(phase==='warn'||phase==='pounce'){
+  const color=intercept?[.55,.45,1]:[1,.17,.08];
+  hoop(m,aim,.97,color);
+  if(intercept)hoop(m,aim,.83,color)
+ }
  const f=V.norm(V.sub(aim,cat)),front=V.len(f)>.1?f:[0,0,1],right=V.cross(front,[0,1,0]);
  const at=(x,y,z)=>V.add(cat,V.add([0,y,0],V.add(V.mul(front,z),V.mul(right,x))));
- const fur=[.92,.49,.16],cream=[1,.86,.63],stripe=[.51,.24,.11];
+ const fur=intercept?[.46,.51,.62]:[.92,.49,.16],cream=[1,.86,.63],stripe=intercept?[.15,.18,.25]:[.51,.24,.11];
  const y=phase==='warn'?.23:.34;
  m.tube(at(0,y,-.31),at(0,y,.29),.21,fur,9,.19);
  m.sphere(at(0,y+.16,.32),[.255,.23,.25],fur,10,6);

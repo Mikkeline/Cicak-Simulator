@@ -401,7 +401,7 @@ function arcade(){
   const btn=document.createElement('button');btn.textContent=tr(key);btn.className=i===settings.tier?'picked':'';
   btn.onclick=()=>{settings.tier=i;save();arcade()};return btn
  }));
- $('#events').replaceChildren(...['hunt','relay','oyen','mothHunt','wallTrail','nestGuard'].map((mode,i)=>{
+ $('#events').replaceChildren(...['hunt','relay','oyen','duo','mothHunt','wallTrail','nestGuard'].map((mode,i)=>{
   const btn=document.createElement('button'),name=document.createElement('b'),info=document.createElement('small'),best=document.createElement('span');
   const rule=rules(mode);
   name.textContent='0'+(i+1)+'  '+tr(mode);info.textContent=tr(mode+'Tip').replace(String(games[mode].seconds),String(rule.seconds));
@@ -412,10 +412,15 @@ function arcade(){
 function beginRound(mode){
  const rule=rules(mode);
  $('#touchCatch').classList.toggle('hidden',mode!=='hunt');
- $('#touchChirp').classList.toggle('hidden',mode!=='oyen');
+ $('#touchChirp').classList.toggle('hidden',mode!=='oyen'&&mode!=='duo');
  if(!round)previousPlay={p,n,heading,partition,floorF,ceilF,yaw,pitch,zoom,first,danger};
  round={mode,rule,left:rule.seconds,count:0,score:0,chain:0,last:-10,target:rule.points?.[0]||[0,0,0],
  cat:[3,.04,7],phase:'stalk',wait:2.6,aim:[0,.04,11],lure:0};
+ if(mode==='duo'){
+  round.wait=1.6;
+  round.partner={intercept:true,cat:[-3,.04,7],aim:[0,.04,11],phase:'stalk',wait:2.75};
+  round.safeUntil=0
+ }
  $('#mini').classList.toggle('hidden',!rule.mini);
  $('#pauseGames').classList.remove('hidden');$('#hud').classList.toggle('tableGame',!!rule.mini);
  if(rule.mini)paintMini();
@@ -451,11 +456,12 @@ function roundHud(){
  $('#raceTime').textContent=Math.ceil(a.left)+'s';
  $('#raceProgress').textContent=a.count+'/'+a.rule.goal+'   ·   '+a.score+' pts';
  if(a.rule.mini)return;
- const warning=a.phase==='warn';
+ const blocking=a.partner?.phase==='warn',warning=a.phase==='warn'||blocking;
+ const alertKey=blocking?(a.phase==='warn'?'doubleWarn':'ambush'):'dodge';
  const touch=window.matchMedia?.('(pointer: coarse)').matches;
  const chirpKey=touch?tr('chirp'):'Q',catchKey=touch?tr('catch'):'Space',dropKey=touch?tr('climb'):'F';
  $('#raceNav').style.color=warning?'#ff9978':'#c4f4d0';
- $('#raceNav').textContent=warning?'⚠ '+tr('dodge')+(a.lure<=t?' · '+chirpKey:''):a.mode==='hunt'&&near<a.rule.reach?catchKey+' · '+tr('catchHint'):
+ $('#raceNav').textContent=warning?(a.partner?arrow+' ':'')+'⚠ '+tr(alertKey)+(a.lure<=t?' · '+chirpKey:a.partner?' · '+Math.ceil(a.lure-t)+'s':''):a.mode==='hunt'&&near<a.rule.reach?catchKey+' · '+tr('catchHint'):
   arrow+' '+near.toFixed(1)+'m'+(q[1]>1.1?' · '+tr('upRun'):q[1]<-1.2?' · '+dropKey+' '+tr('downRun'):'')
 }
 function tickRound(dt){
@@ -463,27 +469,42 @@ function tickRound(dt){
  a.left-=dt;if(a.left<=0){finishRound(false);return}
  if(a.rule.mini){tickMini(dt);return}
  if(a.mode!=='hunt'&&V.len(V.sub(p,a.target))<a.rule.radius){scoreRound();if(screen!=='play')return}
- if(a.mode==='oyen'){
-  a.wait-=dt*a.rule.speed;
-  if(a.phase==='stalk'){
-   a.aim=[p[0],.04,p[2]];
-   const delta=V.sub(a.aim,a.cat),dist=V.len(delta);
-   if(dist>1.6)a.cat=V.add(a.cat,V.mul(delta,dt*.9*a.rule.speed/dist));
-   if(a.wait<=0){a.phase='warn';a.wait=1.12;effect('chirp')}
-  }else if(a.phase==='warn'&&a.wait<=0){
-   a.phase='pounce';a.wait=.34;a.from=a.cat.slice()
-  }else if(a.phase==='pounce'){
-   a.cat=V.mix(a.from,a.aim,clamp(1-a.wait/.34,0,1));
-   if(a.wait<=0){
-    if(V.len(V.sub(a.aim,p))<.97){
-     p=[-4.25,.04,11.9];n=[0,1,0];heading=floorF=[0,0,-1];partition=carry=null;trail=[];keys.clear();
-     a.left=Math.max(0,a.left-3);toast(tr('claw')+'  −3s',1.5);effect('thud')
-    }
-    a.phase='stalk';a.wait=1.8-.14*a.count
-   }
-  }
+ if(a.mode==='oyen'||a.partner){
+  advanceCat(a,a,dt);
+  if(a.partner)advanceCat(a,a.partner,dt);
+  if(a.left<=0){finishRound(false);return}
  }
  if(Math.floor(t*10)!==Math.floor((t-dt)*10))roundHud()
+}
+function launchCat(hunter){
+ hunter.phase='pounce';hunter.wait=.34;hunter.from=hunter.cat.slice()
+}
+function advanceCat(a,hunter,dt){
+ const rush=a.partner&&a.count>=a.rule.goal-3;
+ const step=dt*a.rule.speed*(rush?1.2:1);
+ hunter.wait-=step;
+ if(hunter.phase==='stalk'){
+  const here=[p[0],.04,p[2]];
+  hunter.aim=here;
+  if(hunter.intercept){
+   // Lock onto a point along the route, leaving room to dodge sideways.
+   const path=[a.target[0]-p[0],0,a.target[2]-p[2]];
+   hunter.aim=V.add(here,V.mul(V.norm(path),Math.min(1.65,V.len(path))))
+  }
+  const delta=V.sub(hunter.aim,hunter.cat),dist=V.len(delta);
+  if(dist>1.6)hunter.cat=V.add(hunter.cat,V.mul(delta,step*.9/dist));
+  if(hunter.wait<=0){hunter.phase='warn';hunter.wait=a.partner ? .96 : 1.12;effect('chirp')}
+ }else if(hunter.phase==='warn'&&hunter.wait<=0)launchCat(hunter);
+ else if(hunter.phase==='pounce'){
+  hunter.cat=V.mix(hunter.from,hunter.aim,clamp(1-hunter.wait/.34,0,1));
+  if(hunter.wait>0)return;
+  if(V.len(V.sub(hunter.aim,p))<.97&&t>=(a.safeUntil||0)){
+   p=[-4.25,.04,11.9];n=[0,1,0];heading=floorF=[0,0,-1];partition=carry=null;trail=[];keys.clear();
+   if(a.partner){a.safeUntil=t+1.25;a.chain=0}
+   a.left=Math.max(0,a.left-3);toast(tr('claw')+'  −3s',1.5);effect('thud')
+  }
+  hunter.phase='stalk';hunter.wait=a.partner?(hunter.intercept?1.48:1.21):1.8-.14*a.count
+ }
 }
 $('#pauseGames').onclick=arcade;$('#arcadeBtn').onclick=arcade;$('#arcadeBack').onclick=()=>setScreen('welcome');
 $('#retry').onclick=()=>beginRound(round.mode);$('#moreGames').onclick=arcade;
@@ -631,8 +652,9 @@ function chirp(){
   const target=targets();if(target?.item?.action==='chirp'){effect('chirp');collect(target.item);return}
  }
  if(round){
-  if(screen==='play'&&round.phase==='warn'&&t>=round.lure){
-   round.aim=[p[0]>0?-4:4,.04,8];round.phase='pounce';round.wait=.34;round.from=round.cat.slice();round.lure=t+6;effect('chirp');toast(tr('decoy'),1)
+  const hunter=[round,round.partner].filter(h=>h?.phase==='warn').sort((x,y)=>x.wait-y.wait)[0];
+  if(screen==='play'&&hunter&&t>=round.lure){
+   hunter.aim=[p[0]>0?-4:4,.04,8];launchCat(hunter);round.lure=t+6;effect('chirp');toast(tr('decoy'),1)
   }return
  }
  if(screen!=='play'||dialogue||t-lastChirp<2)return;lastChirp=t;effect('chirp');if(home===0){toast(tr('chirpReply'),3.5);speak(PEOPLE[0],'你看，壁虎都同意咯！',3)}else{toast(tr('friendReply'),3.5);distracted=t+4}if(t>distracted)danger=clamp(danger+.15,0,1);hidden=0}

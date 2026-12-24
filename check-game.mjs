@@ -169,6 +169,21 @@ g.chirp();g.tick(.36);assert.equal(g.get().round.phase,'stalk');
 g.tick(2);g.tick(1.2);g.tick(.36);assert.equal(g.get().p[0],-4.25);
 for(let i=0;i<6;i++){g.position(g.get().round.target.slice(),[0,1,0]);g.tick(.02);g.render()}
 assert.equal(g.get().screen,'result');assert.equal(g.get().round.count,6);
+g.beginRound('duo');
+const duo=g.get().round,grey=duo.partner;
+g.tick(1.61);g.render();assert.equal(duo.phase,'warn');assert.equal(grey.phase,'stalk');
+g.chirp();g.tick(.36);g.tick(.8);g.render();assert.equal(grey.phase,'warn');
+assert.ok(Math.abs(Math.hypot(grey.aim[0],grey.aim[2]-11)-1.65)<.01);
+g.chirp();assert.equal(grey.phase,'warn');
+g.position([grey.aim[0]+.55,.04,grey.aim[2]+.28],[0,1,0]);g.tick(.97);g.tick(.35);assert.equal(g.get().p[0],-4.25);
+const afterClaw=duo.left;duo.aim=g.get().p.slice();duo.phase='pounce';duo.wait=.01;duo.from=duo.cat.slice();
+g.tick(.02);assert.ok(duo.left>afterClaw-.03);
+for(let i=0;i<6;i++){g.position(duo.target.slice(),[0,1,0]);g.tick(.02)}
+const wait=grey.wait;g.tick(.1);assert.ok(wait-grey.wait>.11);
+for(let i=6;i<9;i++){g.position(duo.target.slice(),[0,1,0]);g.tick(.02)}
+assert.equal(g.get().screen,'result');assert.equal(duo.count,9);
+elements.get('#retry').onclick();assert.equal(g.get().round.partner.phase,'stalk');assert.equal(g.get().round.count,0);
+console.log('PASS: duo intercept, shared chirp cooldown, respawn protection, final sprint and retry');
 g.beginRound('hunt');g.tick(51);assert.equal(g.get().screen,'result');g.clearRound();
 assert.equal(episode(),snapshot);
 g.start();
@@ -218,7 +233,7 @@ console.log('PASS: 18 evidence interactions, 50/50 scoring, switching levels, al
 const oldRecords={...g.get().state.records};
 for(const tier of [0,1,2]){
  g.arcade();elements.get('#difficulty').children[tier].onclick();
- for(const mode of ['hunt','relay','oyen','mothHunt','wallTrail','nestGuard']){
+ for(const mode of ['hunt','relay','oyen','duo','mothHunt','wallTrail','nestGuard']){
   g.beginRound(mode);const a=g.get().round;
   assert.equal(a.rule.tier,tier);
   assert.equal(a.rule.key,tier===1?mode:mode+'-'+tier);
@@ -243,7 +258,7 @@ for(const tier of [0,1,2]){
 }
 g.arcade();elements.get('#difficulty').children[1].onclick();
 assert.ok(g.get().state.records.hunt>=oldRecords.hunt);
-console.log('PASS: six challenges across three difficulty tiers, penalties, memory input lock, retry and records');
+console.log('PASS: seven challenges across three difficulty tiers, penalties, memory input lock, retry and records');
 
 const crew=[...g.get().state.pals];
 g.enterLevel(3);assert.equal(g.progress().percent,0);assert.deepEqual([...g.get().state.pals],crew);assert.equal(g.get().state.collection.length,6);
@@ -260,7 +275,7 @@ const bundle=standalone.match(/<script>([\s\S]*?)<\/script>/)[1];
 const offline=vm.createContext({...context,localStorage:{getItem(){return null},setItem(){}}});
 vm.runInContext(bundle,offline);
 elements.get('#arcadeBtn').onclick();
-assert.equal(elements.get('#events').children.length,6);
+assert.equal(elements.get('#events').children.length,7);
 elements.get('#events').children[0].onclick();
 assert.ok(elements.get('#raceTime').textContent.includes('50'));
 console.log('PASS: offline HTML boot and challenge menu in mock browser');
