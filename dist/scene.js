@@ -118,7 +118,7 @@ export function buildHouse(home=0,arcade=false){
  for(let p of [[4.75,1.8,-4.7],[-4.75,1.6,4.6]]){m.box([p[0],p[1],p[2]],[.15,.44,.35],C.dark);m.box([p[0]+(p[0]>0?-.1:.1),p[1],p[2]],[.04,.29,.24],[1,.86,.5])}
  // Simple warm wall art, switches, and an empty tin.
  m.box([-4.92,2.25,1],[.04,.85,1.2],C.wood);m.box([-4.88,2.25,1],[.02,.71,1.06],[.45,.57,.4]);m.box([1.95,1.2,3.4],[.12,.2,.04],C.cream);
- return m}
+ taman(m,home);return m}
 export function gecko(m,p,n,f,time,moving=true,tail=true,scale=.7,reveal=false){let right=V.norm(V.cross(f,n));let gap=n[1]===1?.036:n[1]===-1?(p[2]>3?.046:.124):0;
  if(reveal)gap=.04;else if(n[0])gap=Math.max(0,4.95-Math.abs(p[0]));
  if(n[2])gap=(p[2]<-5||p[2]>12.5)?.092:.121;
@@ -162,3 +162,60 @@ export function human(m,person,time,alert=false){let p=person.pos;let bob=Math.s
  m.transform=null}
 export const LIGHTS=[[4.72,1.8,-4.7],[-4.72,1.6,4.6]];
 export function insects(m,time,light,low,skip=-1,center=LIGHTS[light]){let count=low?16:25;let positions=[];for(let i=0;i<count;i++){if(i===skip)continue;let a=time*(.8+i%3*.18)+i*2.4,r=.28+(i%5)*.11,p=[center[0]+Math.cos(a)*r,center[1]+Math.sin(a*1.7+i)*.48,center[2]+Math.sin(a)*r];p[0]=Math.max(-4.85,Math.min(4.85,p[0]));positions.push(p);let col=[.89,.81,.53];m.tube(V.add(p,[0,0,-.025]),V.add(p,[0,0,.025]),.008,[.32,.26,.16],4);let wing=.045+Math.sin(time*32+i)*.012;m.quad(V.add(p,[-wing,0,-.04]),V.add(p,[wing,0,-.04]),V.add(p,[.02,.009,.035]),V.add(p,[-.02,.009,.035]),col)}return positions}
+
+// Static details share the existing house buffer and add no extra draw calls.
+function taman(m,home){
+ const red=[.83,.16,.1],cream=[1,.87,.63],green=[.16,.49,.24],teal=[.06,.38,.38],yellow=[.98,.71,.14],steel=[.49,.58,.59];
+ const box=(x,y,z,w,h,d,c)=>m.box([x,y,z],[w,h,d],c);
+ // Roadside gerai across the monsoon drain, with a striped canopy and air balang.
+ for(const x of [-1.85,1.85])for(const z of [15.4,17.5])box(x,1.2,z,.06,2.4,.06,steel);
+ for(let i=0;i<12;i++){
+  const x=-1.98+i*.36,c=i%2?cream:[red,teal,green][home];
+  box(x,2.46,16.4,.36,.12,2.9,c);box(x,2.3,15,.36,.25,.07,c)
+ }
+ box(0,.5,16,3.45,1,.82,teal);box(0,1,16,3.6,.1,.93,steel);
+ for(let i=0;i<3;i++){
+  let x=.48+i*.45;
+  m.tube([x,1.06,16],[x,1.61,16],.18,[red,green,yellow][i],8,.2);
+  m.tube([x,1.61,16],[x,1.66,16],.22,cream,8);
+  box(x,1.19,15.78,.055,.06,.14,steel)
+ }
+ for(let i=0;i<5;i++)m.tube([-1.4+i*.32,1.06,16],[-1.4+i*.32,1.33,16],.21,green,4,.02);
+ for(const x of [-2.5,2.6,3.9]){
+  box(x,.43,15.2,.48,.08,.48,red);
+  for(const a of [-.18,.18])for(const b of [-.18,.18])box(x+a,.21,15.2+b,.06,.42,.06,red)
+ }
+ box(0,-.055,13.35,10,.08,.51,[.07,.11,.12]);
+ for(let i=-12;i<=12;i++)box(i*.4,-.01,13.35,.055,.06,.58,steel);
+ // House number plates, drawn as seven-segment enamel digits.
+ box(-2.4,1.6,6.19,.81,.56,.06,teal);
+ const digits={1:[1,2],2:[0,1,6,4,3],4:[5,6,1,2],6:[0,5,6,4,3,2]};
+ for(const [i,digit] of [1,2+home*2].entries()){
+  for(const j of digits[digit]){
+   const [dx,dy]=[[0,2],[1,1],[1,-1],[0,-2],[-1,-1],[-1,1],[0,0]][j];
+   box(-2.57+i*.34+dx*.1,1.6+dy*.1,6.23,dx?.035:.2,dx?.2:.035,.02,cream)
+  }
+ }
+ // A different food and entryway detail at each home.
+ if(home===0){
+  for(let i=0;i<3;i++){
+   const x=-4.52+i*.16;
+   m.tube([x,1.18,8],[x,1.6,8],.016,green,4);
+   m.sphere([x,1.61,8],[.09,.09,.09],yellow,6,4)
+  }
+  for(let i=0;i<4;i++)box(-1.16+i*.11,.49,.6,.1,.09,.19,i%2?yellow:green)
+ }else if(home===1){
+  for(let i=0;i<5;i++){
+   let x=-1.2+i*.6,y=2.92+Math.abs(i-2)*.09;
+   box(x,3.3,6.3,.018,.66,.02,cream);
+   m.tube([x,y-.17,6.3],[x,y,6.3],.01,green,4,.15);
+   m.tube([x,y,6.3],[x,y+.17,6.3],.15,yellow,4,.01);
+   for(let a of [-1,1])box(x+a*.036,y-.24,6.3,.044,.22,.02,green)
+  }
+  for(let i=0;i<3;i++)m.tube([-2.25+i*.23,.45,1.23],[-2.25+i*.23,.67,1.23],.15,green,4,.01)
+ }else{
+  for(let i=0;i<18;i++)m.sphere([-1.62+i*.19,2.81+.17*Math.cos(i*Math.PI/4),6.24],[.102,.104,.095],i%3?yellow:red,6,3);
+  box(1.25,.46,-.09,.62,.025,.46,green);
+  for(let i=0;i<4;i++)m.tube([1.25,.48+i*.026,-.09],[1.25,.504+i*.026,-.09],.19,cream,9)
+ }
+}

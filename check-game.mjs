@@ -13,8 +13,8 @@ let spoken=[];
 const speechSynthesis={getVoices:()=>['zh-CN','zh-MY','zh-HK','en-GB','ms-MY','ta-MY'].map(lang=>({lang,name:lang})),cancel(){},speak:u=>spoken.push(u),addEventListener(){}};
 context.speechSynthesis=context.window.speechSynthesis=speechSynthesis;
 context.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
-const source=['engine','data','scene','porch','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
-vm.createContext(context);vm.runInContext(source+`\n globalThis.test={beginRound,clearRound,arcade,pals,get:()=>({p,n,tail,screen,state,first,light,home,locals,round,trail,yaw,vp:renderer.vp,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextNight,action,targets,ui:updateText};`,context);
+const source=['engine','data','scene','porch','levels','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
+vm.createContext(context);vm.runInContext(source+`\n globalThis.test={beginRound,clearRound,arcade,pals,get:()=>({p,n,tail,screen,state,first,light,home,locals,round,trail,yaw,vp:renderer.vp,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextLevel,enterLevel,cases,progress,showLevels,blocked,action,targets,ui:updateText};`,context);
 const g=context.test;
 g.start();assert.equal(g.get().screen,'play');
 g.render();assert.ok(buffers>=3);
@@ -55,9 +55,13 @@ g.release();g.tick(.016);assert.ok(g.get().p[2]<-1.7,'continuous side wall to ki
 g.action('c');assert.equal(g.get().first,true);g.render();g.action('c');assert.equal(g.get().first,false);
 g.position([4.72,1.8,-4.7],[-1,0,0]);g.render();for(let i=0;i<5;i++){g.tick(.6);g.render();g.catch()}assert.equal(g.get().state.caught,5);
 g.settings.ui='en';g.settings.sub='zh';g.ui();const aina=g.people.find(x=>x.id==='aina');g.open(aina);assert.equal(elements.get('#translation').textContent,g.stories[0].lines.aina.zh);assert.equal(elements.get('#spoken').textContent,g.stories[0].lines.aina.ms);g.close(false);assert.equal(g.get().state.clues.length,0);
-for(const person of g.people.filter(x=>g.stories[0].key.includes(x.id))){g.open(person);g.close(true)}assert.equal(g.get().state.clues.length,3);g.journal();const deduction=elements.get('#deduction');deduction.children[1+g.stories[0].correct].onclick();assert.equal(g.get().state.solved,true);
+for(const person of g.people.filter(x=>g.stories[0].key.includes(x.id))){g.open(person);g.close(true)}assert.equal(g.get().state.clues.length,3);g.journal();assert.equal(elements.get('#deduction').children.length,1);
+ for(const item of g.cases[0]){
+  g.visit(item.home);g.position(item.p.slice(),item.action==='wall'?[1,0,0]:[0,1,0]);g.interact()
+ }
+ g.visit(0);g.journal();const deduction=elements.get('#deduction');deduction.children[1+g.stories[0].correct].onclick();assert.equal(g.get().state.solved,true);
 g.drop();assert.equal(g.get().tail,false);assert.equal(g.get().p[0],-4.78);g.tick(181);assert.equal(g.get().tail,true);
-g.next();assert.equal(g.get().state.night,1);assert.equal(g.get().state.caught,0);assert.equal(g.get().state.clues.length,0);assert.equal(g.get().state.solved,false);assert.ok(g.get().state.collection.includes(0));
+g.next();assert.equal(g.get().state.level,1);assert.equal(g.get().state.caught,0);assert.equal(g.get().state.clues.length,0);assert.equal(g.get().state.solved,false);assert.ok(g.get().state.collection.includes(0));
 g.position([1.9,.04,3.35],[0,1,0]);let before=g.get().light;g.interact();assert.notEqual(g.get().light,before);
 g.position([.9,.04,-2.15],[0,1,0]);assert.equal(g.targets().kind,'tin');g.interact();
 g.position([-4.75,.22,2.85],[1,0,0]);assert.equal(g.targets().kind,'friend');g.interact();
@@ -86,14 +90,14 @@ for(let surface of [[1,0,0],[0,1,0],[0,-1,0]]){
  assert.equal(new Set(eyes).size,4)
 }
 console.log('PASS: three house entrances, camera angles, door frames in twelve directions, continuous traverse, imported clip selection and interruption with mock audio');
-console.log('PASS: finite render buffers, floor/wall/ceiling transitions, furniture/partition collision, both camera modes, bug catches, independent original/subtitle languages, clue collection, deduction, tail escape/regrowth, next-night reset, lamp/tin/friend interactions, four UI languages, pause/resume, persistence.');
+console.log('PASS: finite render buffers, floor/wall/ceiling transitions, furniture/partition collision, both camera modes, bug catches, independent original/subtitle languages, clue collection, deduction, tail escape/regrowth, next-level reset, lamp/tin/friend interactions, four UI languages, pause/resume, persistence.');
 console.log('NOT VERIFIED: real GPU output, device frame rate, touch behavior, device voices, deployed hosting.');
 
-const oldNight=g.get().state.night;
+const oldNight=g.get().state.level;
 g.settings.voice=true;
 for(const [i,episode] of g.stories.entries()){
  const state=g.get().state;
- state.night=i;state.collection=[i];state.solved=true;
+ state.level=i;state.collection=[i];state.solved=true;
  for(const sub of ['zh','en','ms','ta']){
   g.settings.sub=sub;g.journal();
   const thread=elements.get('#chatArchive').children[1];
@@ -102,14 +106,14 @@ for(const [i,episode] of g.stories.entries()){
   for(const person of g.people)assert.ok(episode.lines[person.id][sub]);
  }
 }
-g.get().state.night=0;
+g.get().state.level=0;
 for(const person of g.people){
  g.open(person);assert.equal(spoken.at(-1).lang,person.lang);
  const before=spoken.length;
  elements.get('#replaySlot').children[0].onclick({stopPropagation(){}});
  assert.equal(spoken.length,before+1);g.close(false)
 }
-g.get().state.night=oldNight;
+g.get().state.level=oldNight;
 console.log('PASS: six chat reveals, four subtitle languages, original-language speech selection and replay with mock voices');
 for(const b of g.pals){
  if(g.get().state.pals.includes(b.name))continue;
@@ -157,6 +161,46 @@ for(const fp of [false,true]){
  }
 }
 console.log('PASS: both upright cameras, six recruits, trail and auto-catch, all three challenges, timeout, episode isolation');
+// Find a reachable inspection spot instead of putting the player inside furniture.
+g.showLevels();assert.equal(elements.get('#levelGrid').children.length,6);
+g.get().state.slots={};g.get().state.solved=true;
+for(let index=0;index<6;index++){
+ g.enterLevel(index);
+ assert.equal(g.progress().percent,0);
+ for(const item of g.cases[index]){
+  g.visit(item.home);
+  const [x,y,z]=item.p;let reached=false;
+  if(item.action==='wall'){
+   g.position([Math.sign(x)*4.86,y,z],[-Math.sign(x),0,0]);reached=g.targets()?.item===item
+  }else{
+   for(let i=0;i<32&&!reached;i++){
+    const a=i*Math.PI/16,X=x+.84*Math.cos(a),Z=z+.84*Math.sin(a);
+    if(Math.abs(X)>4.85||g.blocked(X,Z))continue;
+    g.position([X,.04,Z],[0,1,0]);reached=g.targets()?.item===item
+   }
+  }
+  assert.ok(reached,item.name.en);g.render();
+  if(item.action==='chirp')g.chirp();else g.interact()
+ }
+ assert.equal(g.progress().percent,50);
+ if(index===0){g.enterLevel(2);g.enterLevel(0);assert.equal(g.progress().percent,50)}
+ const st=g.stories[index];
+ for(const id of st.key.slice(0,2)){g.open(g.people.find(b=>b.id===id));g.close(true)}
+ assert.equal(g.progress().percent,83);
+ g.journal();elements.get('#deduction').children[1+st.correct].onclick();
+ assert.equal(g.progress().percent,100);assert.equal(g.get().state.caught,0);
+ elements.get('#journalClose').onclick();assert.equal(g.get().screen,'ending')
+}
+g.next();assert.equal(g.get().screen,'levels');
+console.log('PASS: 18 evidence interactions, 50/50 scoring, switching levels, all six endings without bug quota');
+const crew=[...g.get().state.pals];
+g.enterLevel(3);assert.equal(g.progress().percent,0);assert.deepEqual([...g.get().state.pals],crew);assert.equal(g.get().state.collection.length,6);
+let legacy={state:{night:4,edition:2,collection:[0,1],pals:['Kaya'],clues:['mei'],caught:2}};
+const legacyContext=vm.createContext({...context,localStorage:{getItem:()=>JSON.stringify(legacy),setItem(){}}});
+vm.runInContext(source+'\nglobalThis.migrated=state;',legacyContext);
+const migrated=legacyContext.migrated;
+assert.equal(migrated.level,4);assert.ok(migrated.slots[1].solved);assert.equal(migrated.pals[0],'Kaya');assert.equal(migrated.clues[0],'mei');
+console.log('PASS: legacy save migration, replay retains companions and unlocked chats');
 // Load the actual offline bundle with the mock browser. A module import or
 // missing bundled dependency should fail here even if the source tests passed.
 const standalone=readFileSync('dist/Cicak-Stories.html','utf8');

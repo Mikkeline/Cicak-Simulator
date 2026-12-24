@@ -51,3 +51,17 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 #hud.racing .weather{margin-left:auto}
 #welcome .intro{margin-block:auto}
 @media(max-width:700px),(max-height:540px){#raceHud{top:9px;font-size:12px;padding:6px 10px}#raceTime{font-size:15px}#hud.racing .brand{visibility:hidden}#hud.racing #toast{top:24%}}
+#levels .modal{width:660px;background:linear-gradient(135deg,#163c34,#112b28);border-radius:16px}
+#levelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.caseCard{position:relative;overflow:hidden;border:1px solid #ffffff25;background:#265047;border-radius:10px;text-align:left;min-height:108px;padding:18px 15px;color:var(--cream)}
+.caseCard:hover,.caseCard:focus-visible{border-color:var(--amber);background:#325d50}
+.caseCard b{display:block;font-size:16px;line-height:1.55}
+.caseCard small{display:block;color:#c8ddc9;margin-top:9px;line-height:1.5}
+.caseCard span{position:absolute;height:4px;inset:auto auto 0 0;background:var(--amber)}
+.caseCard.solved span{background:var(--mint)}
+#lead{color:#ffda8b;font-size:12px;line-height:1.6;margin:5px 0;overflow-wrap:anywhere}
+#evidenceList{display:grid;gap:6px;margin-bottom:14px}
+.proof{padding:10px 14px;background:#ffffff08;border-left:2px solid #e6b958;font-size:14px;line-height:1.5;color:#ffdc98}
+.proof.found{color:#bceabe;border-color:#98d3ae}
+.proof small{display:block;color:#e4e3d9;font-size:13px}
+@media(max-width:560px){#levelGrid{grid-template-columns:1fr;gap:7px}.caseCard{min-height:74px;padding:10px 12px}.caseCard small{margin-top:4px}#lead{font-size:11px}}

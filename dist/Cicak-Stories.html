@@ -56,6 +56,20 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 #hud.racing .weather{margin-left:auto}
 #welcome .intro{margin-block:auto}
 @media(max-width:700px),(max-height:540px){#raceHud{top:9px;font-size:12px;padding:6px 10px}#raceTime{font-size:15px}#hud.racing .brand{visibility:hidden}#hud.racing #toast{top:24%}}
+#levels .modal{width:660px;background:linear-gradient(135deg,#163c34,#112b28);border-radius:16px}
+#levelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.caseCard{position:relative;overflow:hidden;border:1px solid #ffffff25;background:#265047;border-radius:10px;text-align:left;min-height:108px;padding:18px 15px;color:var(--cream)}
+.caseCard:hover,.caseCard:focus-visible{border-color:var(--amber);background:#325d50}
+.caseCard b{display:block;font-size:16px;line-height:1.55}
+.caseCard small{display:block;color:#c8ddc9;margin-top:9px;line-height:1.5}
+.caseCard span{position:absolute;height:4px;inset:auto auto 0 0;background:var(--amber)}
+.caseCard.solved span{background:var(--mint)}
+#lead{color:#ffda8b;font-size:12px;line-height:1.6;margin:5px 0;overflow-wrap:anywhere}
+#evidenceList{display:grid;gap:6px;margin-bottom:14px}
+.proof{padding:10px 14px;background:#ffffff08;border-left:2px solid #e6b958;font-size:14px;line-height:1.5;color:#ffdc98}
+.proof.found{color:#bceabe;border-color:#98d3ae}
+.proof small{display:block;color:#e4e3d9;font-size:13px}
+@media(max-width:560px){#levelGrid{grid-template-columns:1fr;gap:7px}.caseCard{min-height:74px;padding:10px 12px}.caseCard small{margin-top:4px}#lead{font-size:11px}}
 </style>
 </head>
 <body>
@@ -63,7 +77,7 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 <div id="boot">正在打开这间排屋… / Opening the house…</div>
 <main id="hud" class="hidden">
  <div id="raceHud" class="glass hidden"><b id="raceTime"></b><span id="raceProgress"></span><small id="raceNav"></small></div><header><div class="brand"><span class="gecko-mark">✣</span><div>CICAK STORIES<small data-i="tagline">屋檐下，都有秘密。</small></div></div><button id="streetBtn" class="glass"></button><div class="weather"><span class="rain-icon">☂</span><div><b id="clock">19:42</b><small id="weatherText"></small></div><button id="pauseBtn" aria-label="Menu">☰</button></div></header>
- <section class="mission glass"><div class="eyebrow" id="dayLabel"></div><h2 id="missionTitle"></h2><div id="tasks"></div><div id="crewCount"></div><button class="text-button" id="journalBtn" data-i="journal">八卦手帐 · J</button></section>
+ <section class="mission glass"><div class="eyebrow" id="dayLabel"></div><h2 id="missionTitle"></h2><div id="tasks"></div><div id="lead"></div><div id="crewCount"></div><button class="text-button" id="journalBtn" data-i="journal">八卦手帐 · J</button></section>
  <aside class="map glass"><div class="eyebrow" data-i="map">排屋小地图</div><canvas id="minimap" width="180" height="214" aria-label="House minimap"></canvas><div id="surfaceLabel"></div></aside>
  <div class="status"><span id="mealStat"></span><span class="divider"></span><span id="tailStat"></span><span class="divider"></span><span id="viewStat"></span></div>
  <div class="suspicion hidden" id="suspicion"><span data-i="noticed">有人注意到你了…</span><div><i id="dangerBar"></i></div></div>
@@ -75,14 +89,15 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 </main>
 <section id="arcade" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · ARCADE</div><h2 data-i="arcade"></h2><div id="events"></div><button class="secondary" id="arcadeBack" data-i="home"></button></div></section>
 <section id="result" class="screen hidden"><div class="modal compact"><div class="eyebrow" id="roundName"></div><h2 id="verdict"></h2><div id="roundScore"></div><button class="primary" id="retry" data-i="again"></button><button class="secondary" id="moreGames" data-i="arcade"></button></div></section>
+<section id="levels" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · 01 — 06</div><h2 data-i="start"></h2><p class="fine" data-i="introHelp"></p><div id="levelGrid"></div><button id="levelBack" class="secondary" data-i="home"></button></div></section>
 <section id="welcome" class="screen">
- <div class="welcome-shade"></div><div class="intro"><div class="eyebrow">A LITTLE MALAYSIAN GECKO ADVENTURE</div><h1>壁虎日常<span>Cicak Stories</span></h1><p class="intro-line" data-i="intro">雨停了。灯亮了。<br>晚餐和八卦，都上桌了。</p><div class="intro-details"><span data-i="setting">马来西亚 · 排屋 · 雨后傍晚</span><span class="pill" data-i="prototype">可玩原型 · 轻量 3D</span></div><button class="primary" id="startBtn" data-i="start">今晚，出门逛逛</button><button class="secondary" id="arcadeBtn" data-i="arcade"></button><button class="secondary" id="welcomeSettings" data-i="settings">语言与设置</button><p class="fine" data-i="introHelp">沿墙爬上天花板，抓水蚂蚁，听完故事再下结论。</p><span class="edition">EP. 01 · 38 ICED MILOS</span></div>
+ <div class="welcome-shade"></div><div class="intro"><div class="eyebrow">A LITTLE MALAYSIAN GECKO ADVENTURE</div><h1>壁虎日常<span>Cicak Stories</span></h1><p class="intro-line" data-i="intro">雨停了。灯亮了。<br>晚餐和八卦，都上桌了。</p><div class="intro-details"><span data-i="setting">马来西亚 · 排屋 · 雨后傍晚</span><span class="pill" data-i="prototype">可玩原型 · 轻量 3D</span></div><button class="primary" id="startBtn" data-i="start">选择关卡</button><button class="secondary" id="arcadeBtn" data-i="arcade"></button><button class="secondary" id="welcomeSettings" data-i="settings">语言与设置</button><p class="fine" data-i="introHelp">沿墙爬上天花板，抓水蚂蚁，听完故事再下结论。</p><span class="edition">EP. 01 · 38 ICED MILOS</span></div>
 </section>
 <section id="street" class="screen hidden"><div class="modal"><div class="eyebrow">JALAN MELUR · M</div><h2 data-i="visit"></h2><p class="fine" data-i="streetHelp"></p><div id="houses"></div><button class="secondary" id="streetClose" data-i="back"></button></div></section>
-<section id="settings"  class="screen hidden"><div class="modal"><div class="eyebrow">MAKE YOURSELF AT HOME</div><h2 data-i="settings">语言与设置</h2><label><span data-i="uiLang">界面语言</span><select id="uiLanguage"><option value="zh">简体中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="ta">தமிழ்</option></select></label><label><span data-i="subLang">字幕语言</span><select id="subLanguage"><option value="zh">简体中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="ta">தமிழ்</option></select></label><label><span data-i="dual">同时显示原文</span><input id="dualSubs" type="checkbox" checked></label><label><span data-i="voice">人物语音（设备语音）</span><input id="voiceEnabled" type="checkbox" checked></label><details><summary data-i="castLabel"></summary><div id="cast"></div></details><p class="fine" id="voiceNote"></p><label class="secondary"><span data-i="voiceFiles"></span><input type="file" hidden multiple accept=".wav,.mp3,.m4a,.ogg" id="voiceFiles"></label><p class="fine">mei-5.mp3 · aina-6.mp3 · ravi-7.mp3</p><div id="voiceCount" class="fine" role="status"></div><label><span data-i="sound">雨声与环境声</span><input id="soundEnabled" type="checkbox" checked></label><label><span data-i="quality">画质</span><select id="quality"><option value="low" data-i="low">流畅优先</option><option value="normal" data-i="normal">标准</option></select></label><label><span data-i="sensitivity">镜头灵敏度</span><input type="range" id="sensitivity" min="0.3" max="1.5" value="0.7" step="0.1"></label><button class="primary" id="settingsClose" data-i="done">完成</button><button class="text-button" id="resetBtn" data-i="reset">重新开始今晚</button></div></section>
+<section id="settings"  class="screen hidden"><div class="modal"><div class="eyebrow">MAKE YOURSELF AT HOME</div><h2 data-i="settings">语言与设置</h2><label><span data-i="uiLang">界面语言</span><select id="uiLanguage"><option value="zh">简体中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="ta">தமிழ்</option></select></label><label><span data-i="subLang">字幕语言</span><select id="subLanguage"><option value="zh">简体中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="ta">தமிழ்</option></select></label><label><span data-i="dual">同时显示原文</span><input id="dualSubs" type="checkbox" checked></label><label><span data-i="voice">人物语音（设备语音）</span><input id="voiceEnabled" type="checkbox" checked></label><details><summary data-i="castLabel"></summary><div id="cast"></div></details><p class="fine" id="voiceNote"></p><label class="secondary"><span data-i="voiceFiles"></span><input type="file" hidden multiple accept=".wav,.mp3,.m4a,.ogg" id="voiceFiles"></label><p class="fine">mei-5.mp3 · aina-6.mp3 · ravi-7.mp3</p><div id="voiceCount" class="fine" role="status"></div><label><span data-i="sound">雨声与环境声</span><input id="soundEnabled" type="checkbox" checked></label><label><span data-i="quality">画质</span><select id="quality"><option value="low" data-i="low">流畅优先</option><option value="normal" data-i="normal">标准</option></select></label><label><span data-i="sensitivity">镜头灵敏度</span><input type="range" id="sensitivity" min="0.3" max="1.5" value="0.7" step="0.1"></label><button class="primary" id="settingsClose" data-i="done">完成</button><button class="text-button" id="resetBtn" data-i="reset">重玩本关</button></div></section>
 <section id="pause" class="screen hidden"><div class="modal compact"><div class="eyebrow">TAKE A LITTLE BREATHER</div><h2 data-i="paused">躲一会儿。</h2><button class="primary" id="resumeBtn" data-i="resume">继续探索</button><button class="secondary" id="pauseSettings" data-i="settings">语言与设置</button><button class="secondary" id="homeBtn" data-i="home">返回首页</button><p class="fine" data-i="saved">进度会自动保存在这个浏览器。</p></div></section>
-<section id="journal" class="screen hidden"><div class="modal journal"><div class="eyebrow">LITTLE EARS, BIG SECRETS</div><h2 data-i="journalTitle">壁虎的八卦手帐</h2><div id="roster"></div><div id="clueList"></div><div id="deduction"></div><div id="chatArchive"></div><button class="primary" id="journalClose" data-i="back">回到屋檐下</button></div></section>
-<section id="ending" class="screen hidden"><div class="modal"><div class="eyebrow">A GOOD NIGHT TO BE A GECKO</div><h2 data-i="endingTitle">今晚，吃饱也听懂了。</h2><p id="endingText"></p><button class="primary" id="nextDay" data-i="nextNight">下一个夜晚</button><button class="secondary" id="keepPlaying" data-i="freeRoam">继续自由探索</button></div></section>
+<section id="journal" class="screen hidden"><div class="modal journal"><div class="eyebrow">LITTLE EARS, BIG SECRETS</div><h2 data-i="journalTitle">壁虎的八卦手帐</h2><div id="evidenceList"></div><div id="roster"></div><div id="clueList"></div><div id="deduction"></div><div id="chatArchive"></div><button class="primary" id="journalClose" data-i="back">回到屋檐下</button></div></section>
+<section id="ending" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · 100%</div><h2 data-i="endingTitle">破案了！</h2><p id="endingText"></p><button class="primary" id="nextDay" data-i="nextNight">下一关</button><button class="secondary" id="chooseBtn" data-i="start"></button><button class="secondary" id="keepPlaying" data-i="freeRoam">继续自由探索</button></div></section>
 <script>
 (()=>{
 // Tiny dependency-free WebGL renderer. Static geometry is batched into one draw.
@@ -403,7 +418,7 @@ function buildHouse(home=0,arcade=false){
  for(let p of [[4.75,1.8,-4.7],[-4.75,1.6,4.6]]){m.box([p[0],p[1],p[2]],[.15,.44,.35],C.dark);m.box([p[0]+(p[0]>0?-.1:.1),p[1],p[2]],[.04,.29,.24],[1,.86,.5])}
  // Simple warm wall art, switches, and an empty tin.
  m.box([-4.92,2.25,1],[.04,.85,1.2],C.wood);m.box([-4.88,2.25,1],[.02,.71,1.06],[.45,.57,.4]);m.box([1.95,1.2,3.4],[.12,.2,.04],C.cream);
- return m}
+ taman(m,home);return m}
 function gecko(m,p,n,f,time,moving=true,tail=true,scale=.7,reveal=false){let right=V.norm(V.cross(f,n));let gap=n[1]===1?.036:n[1]===-1?(p[2]>3?.046:.124):0;
  if(reveal)gap=.04;else if(n[0])gap=Math.max(0,4.95-Math.abs(p[0]));
  if(n[2])gap=(p[2]<-5||p[2]>12.5)?.092:.121;
@@ -447,6 +462,63 @@ function human(m,person,time,alert=false){let p=person.pos;let bob=Math.sin(time
  m.transform=null}
 const LIGHTS=[[4.72,1.8,-4.7],[-4.72,1.6,4.6]];
 function insects(m,time,light,low,skip=-1,center=LIGHTS[light]){let count=low?16:25;let positions=[];for(let i=0;i<count;i++){if(i===skip)continue;let a=time*(.8+i%3*.18)+i*2.4,r=.28+(i%5)*.11,p=[center[0]+Math.cos(a)*r,center[1]+Math.sin(a*1.7+i)*.48,center[2]+Math.sin(a)*r];p[0]=Math.max(-4.85,Math.min(4.85,p[0]));positions.push(p);let col=[.89,.81,.53];m.tube(V.add(p,[0,0,-.025]),V.add(p,[0,0,.025]),.008,[.32,.26,.16],4);let wing=.045+Math.sin(time*32+i)*.012;m.quad(V.add(p,[-wing,0,-.04]),V.add(p,[wing,0,-.04]),V.add(p,[.02,.009,.035]),V.add(p,[-.02,.009,.035]),col)}return positions}
+
+// Static details share the existing house buffer and add no extra draw calls.
+function taman(m,home){
+ const red=[.83,.16,.1],cream=[1,.87,.63],green=[.16,.49,.24],teal=[.06,.38,.38],yellow=[.98,.71,.14],steel=[.49,.58,.59];
+ const box=(x,y,z,w,h,d,c)=>m.box([x,y,z],[w,h,d],c);
+ // Roadside gerai across the monsoon drain, with a striped canopy and air balang.
+ for(const x of [-1.85,1.85])for(const z of [15.4,17.5])box(x,1.2,z,.06,2.4,.06,steel);
+ for(let i=0;i<12;i++){
+  const x=-1.98+i*.36,c=i%2?cream:[red,teal,green][home];
+  box(x,2.46,16.4,.36,.12,2.9,c);box(x,2.3,15,.36,.25,.07,c)
+ }
+ box(0,.5,16,3.45,1,.82,teal);box(0,1,16,3.6,.1,.93,steel);
+ for(let i=0;i<3;i++){
+  let x=.48+i*.45;
+  m.tube([x,1.06,16],[x,1.61,16],.18,[red,green,yellow][i],8,.2);
+  m.tube([x,1.61,16],[x,1.66,16],.22,cream,8);
+  box(x,1.19,15.78,.055,.06,.14,steel)
+ }
+ for(let i=0;i<5;i++)m.tube([-1.4+i*.32,1.06,16],[-1.4+i*.32,1.33,16],.21,green,4,.02);
+ for(const x of [-2.5,2.6,3.9]){
+  box(x,.43,15.2,.48,.08,.48,red);
+  for(const a of [-.18,.18])for(const b of [-.18,.18])box(x+a,.21,15.2+b,.06,.42,.06,red)
+ }
+ box(0,-.055,13.35,10,.08,.51,[.07,.11,.12]);
+ for(let i=-12;i<=12;i++)box(i*.4,-.01,13.35,.055,.06,.58,steel);
+ // House number plates, drawn as seven-segment enamel digits.
+ box(-2.4,1.6,6.19,.81,.56,.06,teal);
+ const digits={1:[1,2],2:[0,1,6,4,3],4:[5,6,1,2],6:[0,5,6,4,3,2]};
+ for(const [i,digit] of [1,2+home*2].entries()){
+  for(const j of digits[digit]){
+   const [dx,dy]=[[0,2],[1,1],[1,-1],[0,-2],[-1,-1],[-1,1],[0,0]][j];
+   box(-2.57+i*.34+dx*.1,1.6+dy*.1,6.23,dx?.035:.2,dx?.2:.035,.02,cream)
+  }
+ }
+ // A different food and entryway detail at each home.
+ if(home===0){
+  for(let i=0;i<3;i++){
+   const x=-4.52+i*.16;
+   m.tube([x,1.18,8],[x,1.6,8],.016,green,4);
+   m.sphere([x,1.61,8],[.09,.09,.09],yellow,6,4)
+  }
+  for(let i=0;i<4;i++)box(-1.16+i*.11,.49,.6,.1,.09,.19,i%2?yellow:green)
+ }else if(home===1){
+  for(let i=0;i<5;i++){
+   let x=-1.2+i*.6,y=2.92+Math.abs(i-2)*.09;
+   box(x,3.3,6.3,.018,.66,.02,cream);
+   m.tube([x,y-.17,6.3],[x,y,6.3],.01,green,4,.15);
+   m.tube([x,y,6.3],[x,y+.17,6.3],.15,yellow,4,.01);
+   for(let a of [-1,1])box(x+a*.036,y-.24,6.3,.044,.22,.02,green)
+  }
+  for(let i=0;i<3;i++)m.tube([-2.25+i*.23,.45,1.23],[-2.25+i*.23,.67,1.23],.15,green,4,.01)
+ }else{
+  for(let i=0;i<18;i++)m.sphere([-1.62+i*.19,2.81+.17*Math.cos(i*Math.PI/4),6.24],[.102,.104,.095],i%3?yellow:red,6,3);
+  box(1.25,.46,-.09,.62,.025,.46,green);
+  for(let i=0;i<4;i++)m.tube([1.25,.48+i*.026,-.09],[1.25,.504+i*.026,-.09],.19,cream,9)
+ }
+}
 
 
 // All targets are in the car porch. The ceiling course can be run by holding
@@ -511,20 +583,118 @@ function drawRound(m,round,time){
  for(let z of [-.16,0,.16])m.tube(at(0,y,z),at(0,y,z+.038),.215,stripe,9)
 }
 
+const lang=(zh,en,ms,ta)=>({zh,en,ms,ta});
+const levelText={
+ start:lang('选择关卡','Choose a level','Pilih tahap','நிலையைத் தேர்ந்தெடு'),
+ day:lang('第 {n} 关','Level {n}','Tahap {n}','நிலை {n}'),
+ intro:lang('一条街，六桩怪事。<br>爬到人看不到的地方，找出真相。','One street. Six mysteries.<br>Go where the neighbours can’t.','Satu jalan, enam misteri.<br>Siasat tempat yang jiran tak nampak.','ஒரு தெரு. ஆறு புதிர்கள்.<br>மனிதர்களுக்குத் தெரியாத இடங்களைத் தேடு.'),
+ introHelp:lang('探索现场 50% · 邻里故事 50%','50% exploration · 50% story','50% teroka · 50% cerita','50% தேடல் · 50% கதை'),
+ taskMeal:lang('现场探索','Explore','Teroka','தேடல்'),
+ taskClues:lang('邻里故事','Story','Cerita','கதை'),
+ taskSolve:lang('打开手帐推理','Solve in journal','Jawab dalam jurnal','பதிவில் பதில் சொல்'),
+ endingTitle:lang('破案了，壁虎侦探！','Case closed, detective!','Kes selesai!','புதிர் தீர்ந்தது!'),
+ nextNight:lang('下一关','Next level','Tahap seterusnya','அடுத்த நிலை'),
+ finishedAll:lang('六关全破，整条街都瞒不过你！','All six cases solved!','Enam kes selesai!','ஆறு புதிர்களும் தீர்ந்தன!'),
+ reset:lang('重玩本关','Replay level','Ulang tahap','மீண்டும் விளையாடு'),
+ storageReset:lang('清除本关进度？伙伴和已解锁群聊会保留。','Reset this level? Crew and chats stay.','Set semula tahap ini? Geng dan sembang kekal.','இந்த நிலையை மீட்டமைக்கவா? நண்பர்களும் உரையாடல்களும் இருக்கும்.'),
+ notEnough:lang('找齐 3 件证据，听任意 2 位 ✧ 邻居的说法。','Find 3 pieces of evidence and hear any 2 ✧ neighbours.','Cari 3 bukti dan dengar 2 jiran ✧.','3 தடயங்கள் தேடி 2 ✧ அயலவர்களிடம் கேள்.'),
+ tutorial:lang('金色 ◆ 是证据，靠近按 E。M 换屋，J 看手帐，F 上墙或落地。','Gold ◆ marks evidence. E to inspect, M for houses, J for journal, F to climb.','◆ emas ialah bukti. E periksa, M tukar rumah, J jurnal, F panjat.','◆ தடயம். E ஆய்வு, M வீடு, J பதிவு, F ஏறு.'),
+ doneCase:lang('已破案','Solved','Selesai','தீர்ந்தது'),
+ streetHelp:lang('◆ 现场证据 · ✧ 关键人物 · ✓ 已听过。选门牌前往车棚。','◆ Evidence · ✧ Witness · ✓ Heard. Pick a porch.','◆ Bukti · ✧ Saksi · ✓ Didengar. Pilih rumah.','◆ தடயம் · ✧ சாட்சி · ✓ கேட்டது. வீடு தேர்ந்தெடு.'),
+ caught:lang('水蚂蚁 +1','Termite +1','Kelkatu +1','ஈசல் +1'),
+ wallFind:lang('爬上墙再调查','Climb the wall to inspect','Panjat untuk periksa','சுவரில் ஏறிப் பார்'),
+ chirpFind:lang('啧啧两声试试 · Q','Try a chirp · Q','Cuba berbunyi · Q','குரல் கொடு · Q'),
+ rooms:[
+ lang('厨房','Kitchen','Dapur','சமையலறை'),lang('客厅','Lounge','Ruang tamu','கூடம்'),lang('前厅','Foyer','Ruang depan','முன்வாசல்'),lang('车棚','Porch','Anjung','வாசல்')
+ ]
+};
+const item=(home,kind,p,name,note,action='inspect')=>({home,kind,p,name,note,action});
+const cases=[
+ [
+ item(0,'cup',[-.7,.53,1.42],lang('美禄冰','Milo ais','Milo ais','மைலோ ஐஸ்'),lang('杯身写着「😂 少冰」。谁用表情当名字？','The cup says “😂 less ice”. Who signs with an emoji?','Cawan tulis “😂 kurang ais”. Nama siapa tu?','கோப்பையில் “😂 ஐஸ் கம்மி”. இது யார் பெயர்?')),
+ item(1,'phone',[2.35,.82,.98],lang('群聊手机','Group chat','Telefon jiran','குழு அரட்டை'),lang('消息下面 38 个表情，只有 4 个人回了「要」。','38 reactions. Only 4 people wrote yes.','38 reaksi. Cuma 4 orang tulis nak.','38 எதிர்வினைகள். 4 பேர் மட்டுமே ஆம் என்றனர்.')),
+ item(2,'slip',[-4.82,1.95,8.1],lang('风吹上墙的单据','Windblown receipt','Resit di dinding','சுவர் ரசீது'),lang('嘛嘛档单据写着 38 杯，最后一杯的名字是「？」。','The mamak billed 38 drinks. The last customer is “?”.','Resit mamak ada 38 cawan. Pelanggan akhir “?”.','38 பானங்கள். கடைசி வாடிக்கையாளர் பெயர் “?”.'),'wall')
+ ],[
+ item(0,'sensor',[4.8,2.22,7.12],lang('感应灯','Motion sensor','Lampu sensor','உணரி விளக்கு'),lang('你爬过，灯就亮。幸好电费单没写你名字。','You move, it lights up. Good thing you don’t pay the bill.','Kau gerak, lampu menyala. Nasib baik bukan kau bayar bil.','நீ நகர்ந்ததும் விளக்கு எரிகிறது. நல்லவேளை நீ பில் கட்ட வேண்டாம்.'),'wall'),
+ item(1,'paw',[.62,.06,8.5],lang('湿脚印','Wet prints','Jejak basah','ஈரத் தடம்'),lang('四个肉垫印，方向是 12 号。','Four toe pads, heading towards No. 12.','Empat jari kaki menuju rumah 12.','நான்கு விரல் தடம் 12 ஆம் வீடு நோக்கி.')),
+ item(0,'bowl',[-1.26,.09,7.35],lang('猫碗','Cat bowl','Mangkuk kucing','பூனைக்கிண்ணம்'),lang('碗边勾着橘毛。你叫一声，铁闸外有尾巴动了。','Ginger fur on the rim. A tail twitches outside the gate.','Ada bulu oren. Ekor bergerak di luar pagar.','ஆரஞ்சு முடி. கதவுக்கு வெளியே ஒரு வால் அசைகிறது.'),'chirp')
+ ],[
+ item(0,'chair',[1,.1,9],lang('红胶椅','Red chair','Kerusi merah','சிவப்பு நாற்காலி'),lang('座位被擦干了，旁边还放着一把扇子。','Dry seat. A hand fan waits beside it.','Kerusi kering. Ada kipas tangan di sisi.','இருக்கை உலர்ந்துள்ளது. அருகில் விசிறி.')),
+ item(1,'slip',[4.8,1.8,11.15],lang('校车时间表','Bus times','Jadual bas sekolah','பள்ளிப் பேருந்து நேரம்'),lang('五点半，校车就在转角停。','School bus, 5:30, just round the corner.','Bas sekolah berhenti di selekoh pukul 5.30.','5:30 மணிக்கு மூலையில் பள்ளிப் பேருந்து.'),'wall'),
+ item(2,'bag',[.55,.1,4.9],lang('旧布袋','Cloth bag','Beg kain','துணிப்பை'),lang('两包咖椰面包，一包写着「给孙子」。','Two kaya buns. One says “for my grandson”.','Dua roti kaya. Satu bertulis “untuk cucu”.','இரண்டு காயா பன். ஒன்று பேரனுக்கு.'))
+ ],[
+ item(1,'box',[.95,.16,7.2],lang('神秘包裹','Parcel','Bungkusan','பார்சல்'),lang('盒子写着「请保持水平」。里面有人在搬家吗？','“Keep level.” Is someone moving house inside?','“Jangan senget.” Siapa pindah dalam kotak tu?','“சாய்க்காதே.” பெட்டிக்குள் யார் வீடு மாறுகிறார்?')),
+ item(2,'cake',[1.72,.55,.8],lang('班兰蛋糕','Pandan cake','Kek pandan','பாண்டான் கேக்'),lang('插蜡烛的小孔已经戳好了。','Tiny holes for candles.','Lubang lilin dah siap.','மெழுகுவர்த்திக்கான துளைகள் தயார்.')),
+ item(0,'slip',[-4.83,2.2,-2.85],lang('厨房便条','Kitchen note','Nota dapur','சமையல் குறிப்பு'),lang('「Mei 一进来就关灯。」落款是 Uncle。','“Lights off when Mei walks in.” Signed, Uncle.','“Tutup lampu bila Mei masuk.” Daripada Uncle.','“மேய் வந்ததும் விளக்கை அணை.” அங்கிள்.'),'wall')
+ ],[
+ item(0,'bowl',[.4,.1,7.2],lang('空果篮','Fruit basket','Bakul buah','பழக்கூடை'),lang('地上没有果壳，只有一条通往屋里的水痕。','No husk. A wet trail leads indoors.','Tiada kulit. Kesan air menghala ke dalam.','தோல் இல்லை. ஈரத் தடம் வீட்டுக்குள் செல்கிறது.')),
+ item(2,'durian',[.6,.13,4.55],lang('榴莲壳样本','Durian husk','Kulit durian','துரியான் தோல்'),lang('这是塑料摆设！Ravi 家连假榴莲都喷了香水。','Plastic! Ravi even perfumed his fake durian.','Plastik! Durian palsu Ravi pun pakai minyak wangi.','பிளாஸ்டிக்! போலித் துரியானுக்கும் வாசனைத் திரவியம்.')),
+ item(1,'box',[-3.64,.72,-4.82],lang('冰箱门缝','Fridge door','Pintu peti sejuk','குளிர்சாதனக் கதவு'),lang('你一叫，Oliver 就把冰箱门按紧了。味道还是出来了。','Oliver pushes the fridge shut. The smell gets out anyway.','Oliver tekan pintu peti sejuk. Bau tetap keluar.','ஆலிவர் கதவை அழுத்தியும் வாசனை வெளியே வந்தது.'),'chirp')
+ ],[
+ item(1,'chair',[.75,.1,10.6],lang('叠起来的椅子','Stacked chairs','Kerusi bertindan','அடுக்கிய நாற்காலிகள்'),lang('椅脚贴着社区礼堂的编号。','Community hall numbers under the seats.','Ada nombor dewan komuniti di bawah kerusi.','நாற்காலியில் சமூக மண்டப எண்கள்.')),
+ item(2,'bag',[.35,.14,4.82],lang('打包袋','Takeaway bag','Beg bungkus','உணவுப் பை'),lang('四十包椰浆饭，辣椒另外包了四十一份。','40 nasi lemak packets and 41 sambals.','40 nasi lemak, 41 bungkus sambal.','40 நாசி லெமாக், 41 சம்பல் பொட்டலம்.')),
+ item(0,'slip',[4.82,2.04,7.4],lang('邻里通告','Notice','Notis taman','குடியிருப்பு அறிவிப்பு'),lang('「Potluck，卸完椅子请立刻移车。」','“Potluck. Please move your car after unloading chairs.”','“Jamuan potluck. Alih kereta selepas turunkan kerusi.”','“விருந்து. நாற்காலிகளை இறக்கியதும் காரை நகர்த்தவும்.”'),'wall')
+ ]
+];
+function evidenceMesh(m,item,t){
+ const {kind,p:[x,y,z]}=item,red=[.91,.21,.12],gold=[1,.78,.24],cream=[1,.93,.77],green=[.26,.58,.24],ink=[.16,.22,.21];
+ const at=(a,b,c)=>[x+a,y+b,z+c],box=(a,b,c,w,h,d,col)=>m.box(at(a,b,c),[w,h,d],col);
+ let height=.38;
+ switch(kind){
+ case 'cup':
+  m.tube(at(0,-.08,0),at(0,.18,0),.085,[.48,.25,.1],9,.115);
+  box(0,.2,0,.23,.03,.23,cream);box(.04,.29,0,.018,.22,.018,red);break;
+ case 'phone':
+  box(0,0,0,.29,.055,.49,ink);box(0,.03,0,.25,.01,.42,green);
+  for(let i=0;i<3;i++)box(i%2?.03:-.03,.04,.12-i*.12,.15,.01,.07,cream);break;
+ case 'sensor':
+  box(0,0,0,.2,.36,.51,ink);box(-.11,0,0,.04,.23,.41,gold);break;
+ case 'slip':
+  box(0,0,0,.04,.64,.44,cream);
+  for(let j=0;j<5;j++)box(-Math.sign(x)*.026,.2-j*.1,0,.01,.035,.3-j*.03,j?ink:red);height=.53;break;
+ case 'paw':
+  for(let i=0;i<3;i++){let a=(i%2)*.2;
+   m.sphere(at(a,-.035,i*.34),[.09,.018,.068],ink,6,3);
+   for(let j=-1;j<=1;j++)m.sphere(at(a+.07*j,-.035,i*.34-.105),[.028,.018,.042],ink,5,3)
+  }break;
+ case 'chair':
+  for(let i=0;i<=(item.home===1?2:0);i++){
+   box(0,.37+i*.09,0,.72,.09,.65,red);box(0,.75+i*.09,-.31,.72,.7,.06,red);
+   for(const side of [-1,1])for(const k of [-1,1])box(side*.29,.13+i*.09,.25*k,.07,.46,.07,red)
+  }height=1.5;break;
+ case 'durian':
+  m.sphere(at(0,.14,0),[.25,.24,.23],green,9,5);
+  for(let i=0;i<15;i++){let a=i*2.4,b=i*.105;m.tube(at(0,.14,0),at(.32*Math.cos(a)*Math.cos(b),.14+.32*Math.sin(b),.32*Math.sin(a)*Math.cos(b)),.16,[.6,.66,.17],4,.001)}
+  height=.65;break;
+ case 'cake':
+  m.tube(at(0,-.1,0),at(0,.16,0),.26,green,12);m.tube(at(0,.16,0),at(0,.2,0),.27,cream,12);
+  for(let i=-1;i<=1;i++)box(i*.1,.25,0,.03,.15,.03,red);height=.5;break;
+ case 'bowl':m.tube(at(0,-.075,0),at(0,.07,0),.15,red,10,.24);m.tube(at(0,.07,0),at(0,.08,0),.195,ink,10);break;
+ case 'bag':m.tube(at(0,-.08,0),at(0,.26,0),.27,green,4,.08);box(0,.26,0,.26,.04,.04,gold);break;
+ default:box(0,.05,0,.5,.38,.44,[.82,.55,.32]);box(0,.05,0,.08,.4,.46,cream);height=.46
+ }
+ const h=height+.06*Math.sin(t*3);
+ for(const sign of [-1,1])m.tube(at(0,h,0),at(0,h+sign*.16,0),.11,gold,4,.001)
+}
 
 
 
 
+
+
+Object.assign(UI,levelText);
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const STORE='cicak-stories-v1';let stored={};try{stored=JSON.parse(localStorage.getItem(STORE)||'{}')}catch{}
 const settings={ui:'zh',sub:'zh',dual:true,voice:true,sound:true,quality:'low',sensitivity:.7,...stored.settings};
 if(!['zh','en','ms','ta'].includes(settings.ui))settings.ui='zh';if(!['zh','en','ms','ta'].includes(settings.sub))settings.sub='zh';
-let state={night:0,caught:0,clues:[],solved:false,collection:[],...stored.state};
-if(stored.state && !state.edition && (state.night||state.caught||state.clues?.length||state.solved||state.collection?.length)){
- state.night+=3;state.collection=(state.collection||[]).map(i=>i+3)
+let state={level:0,caught:0,clues:[],solved:false,collection:[],...stored.state};
+state.level=stored.state?.level??stored.state?.night??0;
+delete state.night;
+if(stored.state && !state.edition && (state.level||state.caught||state.clues?.length||state.solved||state.collection?.length)){
+ state.level+=3;state.collection=(state.collection||[]).map(i=>i+3)
 }
 state.edition=2;
-state.night=Number.isInteger(state.night)?clamp(state.night,0,STORIES.length-1):0;state.clues=Array.isArray(state.clues)?state.clues.filter(x=>PEOPLE.some(p=>p.id===x)):[];state.collection=Array.isArray(state.collection)?state.collection:[];state.caught=clamp(Number(state.caught)||0,0,999);
+state.level=Number.isInteger(state.level)?clamp(state.level,0,STORIES.length-1):0;state.clues=Array.isArray(state.clues)?state.clues.filter(x=>PEOPLE.some(p=>p.id===x)):[];state.collection=Array.isArray(state.collection)?state.collection:[];state.caught=clamp(Number(state.caught)||0,0,999);
 let active=false,screen='welcome',returnScreen='welcome',dialogue=null,t=0,last=0,frames=0,fpsElapsed=0,fpsValue=60;
 let p=[0,.04,2.6],n=[0,1,0],floorF=[0,0,-1],ceilF=[0,0,1],heading=[0,0,-1],first=false,yaw=0,pitch=.12;
 let danger=0,hidden=0,distracted=0,lastCatch=-10,lastChirp=-10,lastTail=-999,tail=true,droppedTail=null,toastUntil=0,tongue=null,moved=false,moveAmount=0,light=0,endingShown=false,currentTarget=null;
@@ -532,12 +702,79 @@ let cameraEye=[0,1.5,4.6],cameraTarget=[0,.1,2],keys=new Set(),drag=null,voiceWa
 let audio=null,rainGain=null,rainNode=null,voices=[],eatenIndex=-1,eatenUntil=0;
 const tr=(key,vars={})=>{let s=(UI[key]?.[settings.ui]??key);for(let [k,v] of Object.entries(vars))s=s.replaceAll('{'+k+'}',v);return s};
 const txt=(obj,lang=settings.ui)=>obj?.[lang]??obj?.en??'';
-const story=()=>STORIES[state.night];
-function save(){try{localStorage.setItem(STORE,JSON.stringify({settings,state}))}catch{if(!save.warned){save.warned=true;toast(tr('savedFail'))}}}
+const story=()=>STORIES[state.level];
+if(!state.slots){
+ state.slots={};
+ // Older saves kept completed stories as a collection without per-level slots.
+ for(const i of state.collection){
+  if(Number.isInteger(i)&&STORIES[i]&&i!==state.level)state.slots[i]={solved:true,finds:[0,1,2],clues:STORIES[i].key.slice(),caught:0}
+ }
+}
+state.finds=state.solved?[0,1,2]:state.finds||[];
+function stashLevel(){
+ state.slots[state.level]={clues:state.clues.slice(),finds:state.finds.slice(),caught:state.caught,solved:state.solved,home:state.home??0};
+}
+function progress(i=state.level,slot=state){
+ const heard=Math.min(2,STORIES[i].key.filter(k=>slot.clues?.includes(k)).length);
+ const explored=slot.finds?.length||0,narrative=heard+Number(!!slot.solved);
+ return {heard,explored,narrative,percent:Math.round((explored+narrative)*100/6)}
+}
+function addressHint(item){
+ const z=item.p[2],room=levelText.rooms[z< -1.5?0:z<3.5?1:z<6?2:3];
+ return '#'+(12+item.home*2)+' '+txt(room)+' · '+txt(item.name)
+}
+function remaining(id=home){
+ return cases[state.level].filter((item,i)=>item.home===id&&!state.finds.includes(i))
+}
+function collect(item){
+ const index=cases[state.level].indexOf(item);
+ if(index<0||state.finds.includes(index))return;
+ state.finds.push(index);effect('catch');save();updateHud();
+ toast('◆ '+txt(item.note,settings.sub),6)
+}
+function showLevels(){
+ if(dialogue)closeDialogue(false);
+ stashLevel();active=false;setScreen('levels');
+ $('#levelGrid').replaceChildren(...STORIES.map((st,i)=>{
+  const slot=state.slots[i]||{},info=progress(i,slot);
+  const btn=document.createElement('button'),name=document.createElement('b'),desc=document.createElement('small'),meter=document.createElement('span');
+  name.textContent=String(i+1).padStart(2,'0')+'   '+txt(st.title);
+  desc.textContent=slot.solved?'✓ '+tr('doneCase')+' · '+tr('reset'):tr('taskMeal')+' '+info.explored+'/3   ·   '+tr('taskClues')+' '+info.narrative+'/3';
+  meter.style.width=info.percent+'%';btn.className='caseCard'+(slot.solved?' solved':'');
+  btn.append(name,desc,meter);btn.onclick=()=>enterLevel(i);return btn
+ }))
+}
+function enterLevel(i){
+ if(dialogue)closeDialogue(false);
+ stashLevel();const slot=state.slots[i];state.level=i;
+ Object.assign(state,{clues:[],finds:[],caught:0,solved:false,home:cases[i][0].home},slot&&!slot.solved?slot:{});
+ endingShown=false;tail=true;light=i%2;active=true;danger=0;hidden=t+3;distracted=0;
+ visit(state.home);start()
+}
+function drawEvidenceList(){
+ $('#evidenceList').replaceChildren(...cases[state.level].map((item,i)=>{
+  const row=document.createElement('div'),got=state.finds.includes(i);
+  row.className='proof'+(got?' found':'');
+  row.textContent=(got?'✓ ':'◆ ')+addressHint(item);
+  if(got||item.action!=='inspect'){
+   const hint=document.createElement('small');
+   hint.textContent=got?txt(item.note,settings.sub):tr(item.action==='wall'?'wallFind':'chirpFind');row.append(hint)
+  }
+  return row
+ }))
+}
+
+function save(){stashLevel();try{localStorage.setItem(STORE,JSON.stringify({settings,state}))}catch{if(!save.warned){save.warned=true;toast(tr('savedFail'))}}}
 function toast(text,seconds=3.5){$('#toast').textContent=text;$('#toast').classList.add('visible');toastUntil=t+seconds}
 function updateText(){document.documentElement.lang=({zh:'zh-Hans',en:'en',ms:'ms',ta:'ta'})[settings.ui];all('[data-i]').forEach(el=>{let s=tr(el.dataset.i);if(el.dataset.i==='intro')el.innerHTML=s;else el.textContent=s});$('#voiceNote').textContent=tr('voiceNote');showTakes();$('#uiLanguage').value=settings.ui;$('#subLanguage').value=settings.sub;$('#dualSubs').checked=settings.dual;$('#voiceEnabled').checked=settings.voice;$('#soundEnabled').checked=settings.sound;$('#quality').value=settings.quality;$('#sensitivity').value=settings.sensitivity;updateHud();if(dialogue)renderDialogue();if(screen==='journal')renderJournal()}
-function setScreen(s){screen=s;for(let id of ['welcome','settings','pause','journal','ending','street','arcade','result'])$('#'+id).classList.toggle('hidden',id!==s);$('#hud').classList.toggle('hidden',!active);keys.clear();carry=null;drag=null;stopVoice();if(s==='settings')loadVoices();if(s==='journal')renderJournal();if(s==='play'&&dialogue)renderDialogue();if(s==='play'&&round)roundHud();updateAudio()}
-function updateHud(){$('#crewCount').textContent=tr('squad')+' · '+state.pals.length+'/'+pals.length;$('.edition').textContent='EP. '+String(state.night+1).padStart(2,'0')+' · '+txt(story().title);$('#streetBtn').textContent=homes[home]+' · M';const st=story();$('#dayLabel').textContent=tr('day',{n:state.night+1});$('#missionTitle').textContent=txt(st.title);const clues=st.key.filter(k=>state.clues.includes(k)).length;const tasks=[['taskMeal',state.caught>=5,`${Math.min(state.caught,5)}/5`],['taskClues',clues===3,`${clues}/3`],['taskSolve',state.solved,'']];$('#tasks').replaceChildren(...tasks.map(([key,complete,count])=>{let d=document.createElement('div');d.className='task'+(complete?' complete':'');let c=document.createElement('span');c.className='check';c.textContent=complete?'✓':'';let text=document.createElement('span');text.textContent=tr(key)+(count?' · '+count:'');d.append(c,text);return d}));$('#mealStat').textContent=tr('meal')+' '+state.caught;$('#tailStat').textContent=tr(tail?'tailReady':'tailGrowing');$('#viewStat').textContent=tr(first?'first':'third');$('#surfaceLabel').textContent=tr(n[1]>.5?'floor':n[1]<-.5?'ceiling':'wall')}
+function setScreen(s){screen=s;for(let id of ['welcome','settings','pause','journal','ending','street','arcade','result','levels'])$('#'+id).classList.toggle('hidden',id!==s);$('#hud').classList.toggle('hidden',!active);keys.clear();carry=null;drag=null;stopVoice();if(s==='settings')loadVoices();if(s==='journal')renderJournal();if(s==='play'&&dialogue)renderDialogue();if(s==='play'&&round)roundHud();updateAudio()}
+function updateHud(){$('#crewCount').textContent=tr('squad')+' · '+state.pals.length+'/'+pals.length;$('.edition').textContent='EP. '+String(state.level+1).padStart(2,'0')+' · '+txt(story().title);$('#streetBtn').textContent=homes[home]+' · M';const st=story();$('#dayLabel').textContent=tr('day',{n:state.level+1});$('#missionTitle').textContent=txt(st.title);const {explored,narrative,percent,heard}=progress();
+ $('#dayLabel').textContent+=' · '+percent+'%';
+ const tasks=[['taskMeal',explored===3,explored+'/3'],['taskClues',narrative===3,narrative+'/3']];
+ const next=remaining()[0]||cases[state.level].find((item,i)=>!state.finds.includes(i));
+ const witness=st.key.find(k=>!state.clues.includes(k));
+ $('#lead').textContent=next?'◆ '+addressHint(next):heard<2?'✧ #'+(12+2*address[witness])+' '+PEOPLE.find(b=>b.id===witness).name:tr(state.solved?'doneCase':'taskSolve');
+ $('#tasks').replaceChildren(...tasks.map(([key,complete,count])=>{let d=document.createElement('div');d.className='task'+(complete?' complete':'');let c=document.createElement('span');c.className='check';c.textContent=complete?'✓':'';let text=document.createElement('span');text.textContent=tr(key)+(count?' · '+count:'');d.append(c,text);return d}));$('#mealStat').textContent=tr('meal')+' '+state.caught;$('#tailStat').textContent=tr(tail?'tailReady':'tailGrowing');$('#viewStat').textContent=tr(first?'first':'third');$('#surfaceLabel').textContent=tr(n[1]>.5?'floor':n[1]<-.5?'ceiling':'wall')}
 
 // Original-language speech stays independent of interface/subtitle selection.
 const accents={
@@ -823,7 +1060,7 @@ function street(){
  homes.forEach((name,id)=>{
   const btn=document.createElement('button');btn.className='answer';
   btn.textContent=(home===id?'● ':'')+name+'   ·   '+PEOPLE.filter(person=>address[person.id]===id).map(person=>state.clues.includes(person.id)?'✓':story().key.includes(person.id)?'✧':'○').join(' ');
-  btn.onclick=()=>visit(id);list.append(btn)
+  btn.textContent+='  '+remaining(id).map(item=>'◆ '+txt(item.name)).join(' ');btn.onclick=()=>visit(id);list.append(btn)
  });
  setScreen('street')
 }
@@ -942,6 +1179,9 @@ function climbKey(){
 function respawn(message){trail=[];partition=carry=null;p=[-4.78,.04,2.85];n=[0,1,0];floorF=[0,0,-1];heading=floorF.slice();yaw=-.45;pitch=.12;danger=0;hidden=t+5;distracted=t+5;if(dialogue)closeDialogue(false);toast(message,4);effect('thud');updateHud()}
 function catchBug(){if(round&&round.mode!=='hunt')return;if(screen!=='play'||dialogue||t-lastCatch<.55)return;lastCatch=t;let nearest=insectPos.map((x,i)=>({p:x,i,d:V.len(V.sub(x,p))})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<1.85){if(!round)state.caught++;eatenIndex=nearest.i;eatenUntil=t+1.2;tongue={start:V.add(p,V.mul(n,.08)),end:nearest.p.slice(),until:t+.16};if(round){scoreRound();return}effect('catch');toast(tr('caught'),1.4);save();updateHud();checkEnding()}else toast(tr('miss'),2)}
 function chirp(){
+ if(!round&&screen==='play'&&!dialogue){
+  const target=targets();if(target?.item?.action==='chirp'){effect('chirp');collect(target.item);return}
+ }
  if(round){
   if(screen==='play'&&round.phase==='warn'&&t>=round.lure){
    round.aim=[p[0]>0?-4:4,.04,8];round.phase='pounce';round.wait=.34;round.from=round.cat.slice();round.lure=t+6;effect('chirp');toast(tr('decoy'),1)
@@ -949,10 +1189,19 @@ function chirp(){
  }
  if(screen!=='play'||dialogue||t-lastChirp<2)return;lastChirp=t;effect('chirp');if(home===0){toast(tr('chirpReply'),3.5);speak(PEOPLE[0],'你看，壁虎都同意咯！',3)}else{toast(tr('friendReply'),3.5);distracted=t+4}if(t>distracted)danger=clamp(danger+.15,0,1);hidden=0}
 function dropTail(){if(screen!=='play'||dialogue)return;if(!tail){toast(tr('noTail'));return}tail=false;lastTail=t;droppedTail={p:p.slice(),n:n.slice(),f:heading.slice(),until:t+7};respawn(tr('drop'));updateHud()}
-function targets(){if(p[2]>11.7)return {kind:'visit'};let list=[];for(const buddy of wild()){
+function targets(){if(p[2]>11.7)return {kind:'visit'};let list=[];
+ for(const item of remaining()){
+  const d=V.len(V.sub(item.p,p));
+  if(d<(item.action==='wall'?1.14:1.38))list.push({kind:'proof',item,d,priority:d-1.5})
+ }
+ for(const buddy of wild()){
   const d=V.len(V.sub(buddy.p,p));if(d<1.5)list.push({kind:'friend',buddy,d,priority:d-.5})
  }locals.forEach(person=>{let d=V.len(V.sub([person.pos[0],1.2,person.pos[2]],p));if(d<2.55)list.push({kind:'person',person,d,priority:d-.1})});for(let item of [{kind:'lamp',p:[1.9,1.15,3.35],r:1.65},{kind:'tin',p:[.9,.12,-2.15],r:1.1}]){let d=V.len(V.sub(item.p,p));if(d<item.r)list.push({...item,d,priority:d-.35})}return list.sort((a,b)=>a.priority-b.priority)[0]}
-function interact(){if(round)return;if(screen!=='play')return;if(dialogue){if(t-dialogue.opened>.45)closeDialogue(true);return}const target=targets();if(!target)return;if(target.kind==='visit'){street();return}if(target.kind==='person'){openDialogue(target.person);return}if(target.kind==='lamp'){light=1-light;toast(tr('lightReply'));distracted=t+4;effect('catch')}if(target.kind==='tin'){distracted=t+12;danger=0;toast(tr('tinReply'));effect('thud');tinTilt=t+4}if(target.kind==='friend'){hidden=t+8;danger=0;state.pals.push(target.buddy.name);save();updateHud();
+function interact(){if(round)return;if(screen!=='play')return;if(dialogue){if(t-dialogue.opened>.45)closeDialogue(true);return}const target=targets();if(!target)return;if(target.item){
+  if(target.item.action==='chirp'){toast(tr('chirpFind'));return}
+  if(target.item.action==='wall'&&n[1]!==0){toast(tr('wallFind'));return}
+  collect(target.item);return
+ }if(target.kind==='visit'){street();return}if(target.kind==='person'){openDialogue(target.person);return}if(target.kind==='lamp'){light=1-light;toast(tr('lightReply'));distracted=t+4;effect('catch')}if(target.kind==='tin'){distracted=t+12;danger=0;toast(tr('tinReply'));effect('thud');tinTilt=t+4}if(target.kind==='friend'){hidden=t+8;danger=0;state.pals.push(target.buddy.name);save();updateHud();
  toast(target.buddy.name+' '+tr('joined'),4);effect('chirp')}}
 const original=person=>story().lines[person.id][person.lang.slice(0,2)];
 function replay(person){speak(person,original(person))}
@@ -970,10 +1219,10 @@ function renderChats(){
  const unlocked=STORIES.map((st,i)=>({st,i})).filter(({i})=>state.collection.includes(i));
  if(!unlocked.length)return;
  const label=document.createElement('div');label.className='eyebrow';label.textContent=tr('archive');archive.append(label);
- unlocked.sort((a,b)=>Number(b.i===state.night)-Number(a.i===state.night));
+ unlocked.sort((a,b)=>Number(b.i===state.level)-Number(a.i===state.level));
  for(const {st,i} of unlocked){
   const thread=document.createElement('details'),title=document.createElement('summary');
-  thread.className='thread';thread.open=i===state.night&&state.solved;
+  thread.className='thread';thread.open=i===state.level&&state.solved;
   title.textContent=tr('neighbours')+' · '+txt(st.title);thread.append(title);
   for(const [id,msg] of CHATS[st.clip]){
    const person=PEOPLE.find(p=>p.id===id),lang=person.lang.slice(0,2);
@@ -988,22 +1237,28 @@ function renderChats(){
   archive.append(thread)
  }
 }
-function renderJournal(){
+function renderJournal(){drawEvidenceList();
  $('#roster').textContent=tr('crewTip')+'\n'+pals.map(b=>(state.pals.includes(b.name)?'✓ ':'○ ')+b.name+' #'+(12+2*b.home)).join('  ·  ');
- renderChats();const st=story();$('#clueList').replaceChildren(...PEOPLE.map(person=>{let d=document.createElement('div'),heard=state.clues.includes(person.id);d.className='clue'+(heard?'':' locked');let h=document.createElement('h3');h.textContent='#'+(12+address[person.id]*2)+'  '+(heard?'✓ ':'○ ')+person.name+(st.key.includes(person.id)?' ✧':'');let p=document.createElement('p');p.textContent=heard?txt(st.lines[person.id],settings.sub):tr('locked');d.append(h,p);if(heard&&settings.voice)d.append(replayButton(person));return d}));let ded=$('#deduction');ded.replaceChildren();if(state.solved){let h=document.createElement('h3');h.textContent=tr('correct');let p=document.createElement('p');p.style.cssText='line-height:1.8;font-size:14px';p.textContent=txt(st.reveal,settings.sub);ded.append(h,p)}else if(st.key.every(k=>state.clues.includes(k))){let h=document.createElement('h3');h.textContent=txt(st.question,settings.sub);ded.append(h);st.answers.forEach((answer,i)=>{let btn=document.createElement('button');btn.className='answer';btn.textContent=txt(answer,settings.sub);btn.onclick=()=>{if(i===st.correct){state.solved=true;if(!state.collection.includes(state.night))state.collection.push(state.night);save();updateHud();renderJournal();effect('catch')}else{btn.style.borderColor='#d99f70';btn.textContent=tr('wrong');setTimeout(()=>{btn.style.borderColor='';btn.textContent=txt(answer,settings.sub)},2300)}};ded.append(btn)})}else{let p=document.createElement('p');p.className='fine';p.textContent=tr('notEnough');ded.append(p)}}
-function checkEnding(){if(state.caught>=5&&state.solved&&!endingShown){endingShown=true;$('#endingText').textContent=txt(story().reveal,settings.sub)+(state.collection.length===STORIES.length?' '+tr('finishedAll'):'');setScreen('ending')}}
-function nextNight(){state.night=(state.night+1)%STORIES.length;state.caught=0;state.clues=[];state.solved=false;endingShown=false;tail=true;danger=0;save();light=state.night%2;respawn(tr('tutorial'));updateHud();setScreen('play')}
+ renderChats();const st=story();$('#clueList').replaceChildren(...PEOPLE.map(person=>{let d=document.createElement('div'),heard=state.clues.includes(person.id);d.className='clue'+(heard?'':' locked');let h=document.createElement('h3');h.textContent='#'+(12+address[person.id]*2)+'  '+(heard?'✓ ':'○ ')+person.name+(st.key.includes(person.id)?' ✧':'');let p=document.createElement('p');p.textContent=heard?txt(st.lines[person.id],settings.sub):tr('locked');d.append(h,p);if(heard&&settings.voice)d.append(replayButton(person));return d}));let ded=$('#deduction');ded.replaceChildren();if(state.solved){let h=document.createElement('h3');h.textContent=tr('correct');let p=document.createElement('p');p.style.cssText='line-height:1.8;font-size:14px';p.textContent=txt(st.reveal,settings.sub);ded.append(h,p)}else if(progress().explored===3&&progress().heard===2){let h=document.createElement('h3');h.textContent=txt(st.question,settings.sub);ded.append(h);st.answers.forEach((answer,i)=>{let btn=document.createElement('button');btn.className='answer';btn.textContent=txt(answer,settings.sub);btn.onclick=()=>{if(i===st.correct){state.solved=true;if(!state.collection.includes(state.level))state.collection.push(state.level);save();updateHud();renderJournal();effect('catch')}else{btn.style.borderColor='#d99f70';btn.textContent=tr('wrong');setTimeout(()=>{btn.style.borderColor='';btn.textContent=txt(answer,settings.sub)},2300)}};ded.append(btn)})}else{let p=document.createElement('p');p.className='fine';p.textContent=tr('notEnough');ded.append(p)}}
+function checkEnding(){if(state.solved&&!endingShown){endingShown=true;$('#nextDay').classList.toggle('hidden',STORIES.every((_,i)=>state.slots[i]?.solved));$('#endingText').textContent=txt(story().reveal,settings.sub)+(state.collection.length===STORIES.length?' '+tr('finishedAll'):'');setScreen('ending')}}
 let tinTilt=-10;
+function nextLevel(){
+ const next=STORIES.map((_,k)=>(state.level+1+k)%STORIES.length).find(i=>!state.slots[i]?.solved);
+ if(next===undefined)showLevels();else enterLevel(next)
+}
+$('#chooseBtn').onclick=showLevels;$('#levelBack').onclick=()=>setScreen('welcome');
 function start(){if(dialogue)closeDialogue(false);active=true;audioStart();setScreen('play');loadVoices();toast(tr('tutorial'),7);updateHud()}
-$('#startBtn').onclick=start;$('#welcomeSettings').onclick=()=>{returnScreen='welcome';setScreen('settings')};$('#pauseSettings').onclick=()=>{returnScreen='pause';setScreen('settings')};$('#settingsClose').onclick=()=>{save();setScreen(returnScreen)};$('#pauseBtn').onclick=()=>setScreen('pause');$('#resumeBtn').onclick=()=>setScreen('play');$('#homeBtn').onclick=()=>{clearRound();active=false;setScreen('welcome')};$('#journalBtn').onclick=()=>{if(dialogue)closeDialogue(false);setScreen('journal')};$('#journalClose').onclick=()=>{setScreen('play');checkEnding()};$('#subtitle').onclick=()=>{if(t-dialogue?.opened>.45)closeDialogue(true)};$('#nextDay').onclick=nextNight;$('#keepPlaying').onclick=()=>setScreen('play');$('#resetBtn').onclick=()=>{if(confirm(tr('storageReset'))){state.caught=0;state.clues=[];state.solved=false;endingShown=false;tail=true;save();updateHud();if(active){respawn(tr('tutorial'));setScreen('play')}else setScreen('welcome')}};
+$('#startBtn').onclick=showLevels;$('#welcomeSettings').onclick=()=>{returnScreen='welcome';setScreen('settings')};$('#pauseSettings').onclick=()=>{returnScreen='pause';setScreen('settings')};$('#settingsClose').onclick=()=>{save();setScreen(returnScreen)};$('#pauseBtn').onclick=()=>setScreen('pause');$('#resumeBtn').onclick=()=>setScreen('play');$('#homeBtn').onclick=()=>{clearRound();active=false;setScreen('welcome')};$('#journalBtn').onclick=()=>{if(dialogue)closeDialogue(false);setScreen('journal')};$('#journalClose').onclick=()=>{setScreen('play');checkEnding()};$('#subtitle').onclick=()=>{if(t-dialogue?.opened>.45)closeDialogue(true)};$('#nextDay').onclick=nextLevel;$('#keepPlaying').onclick=()=>setScreen('play');$('#resetBtn').onclick=()=>{if(confirm(tr('storageReset'))){state.caught=0;state.finds=[];state.clues=[];state.solved=false;endingShown=false;tail=true;save();updateHud();if(active){respawn(tr('tutorial'));setScreen('play')}else setScreen('welcome')}};
 for(let [id,key,event] of [['uiLanguage','ui','change'],['subLanguage','sub','change'],['dualSubs','dual','change'],['voiceEnabled','voice','change'],['soundEnabled','sound','change'],['quality','quality','change'],['sensitivity','sensitivity','input']])$('#'+id).addEventListener(event,e=>{settings[key]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?Number(e.target.value):e.target.value;if(key==='voice'&&!settings.voice)stopVoice();updateAudio();updateText();save()});
-function action(key){if(key==='escape'){if(dialogue){closeDialogue(false);return}if(screen==='play')setScreen('pause');else if(screen==='pause')setScreen('play');else if(screen==='journal'||screen==='street')setScreen('play');else if(screen==='settings')setScreen(returnScreen);return}if(screen!=='play')return;if(round&&['m','j','t','e'].includes(key))return;if(key==='m')street();else if(key==='r'){yaw=0;pitch=.12;zoom=1.85}else if(key==='f')climbKey();else if(key==='e')interact();else if(key===' ')catchBug();else if(key==='q')chirp();else if(key==='c'){first=!first;updateHud()}else if(key==='t')dropTail();else if(key==='j'){if(dialogue)closeDialogue(false);setScreen('journal')}}
+function action(key){if(key==='escape'){if(screen==='levels'){setScreen('welcome');return}if(dialogue){closeDialogue(false);return}if(screen==='play')setScreen('pause');else if(screen==='pause')setScreen('play');else if(screen==='journal'){setScreen('play');checkEnding()}else if(screen==='street')setScreen('play');else if(screen==='settings')setScreen(returnScreen);return}if(screen!=='play')return;if(round&&['m','j','t','e'].includes(key))return;if(key==='m')street();else if(key==='r'){yaw=0;pitch=.12;zoom=1.85}else if(key==='f')climbKey();else if(key==='e')interact();else if(key===' ')catchBug();else if(key==='q')chirp();else if(key==='c'){first=!first;updateHud()}else if(key==='t')dropTail();else if(key==='j'){if(dialogue)closeDialogue(false);setScreen('journal')}}
 window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!e.repeat)action(k);if(screen==='play'&&!dialogue)keys.add(k)});window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());carry=null});window.addEventListener('blur',()=>{keys.clear();if(active&&screen==='play')setScreen('pause')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&screen==='play')setScreen('pause')});
 let canvas=$('#world');canvas.addEventListener('pointerdown',e=>{if(screen!=='play')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw+=dx*.012*settings.sensitivity;pitch=clamp(pitch-dy*.009*settings.sensitivity,-1.47,1.47);drag.x=e.clientX;drag.y=e.clientY});for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);canvas.addEventListener('wheel',e=>{if(screen!=='play'||first)return;e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.0016),.58,3.7)},{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 all('[data-key]').forEach(btn=>{btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);if(screen==='play'&&!dialogue)keys.add(btn.dataset.key)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(ev,()=>{keys.delete(btn.dataset.key);carry=null})});$('#touchClimb').onclick=()=>action('f');$('#touchCatch').onclick=catchBug;$('#touchInteract').onclick=interact;$('#touchCamera').onclick=()=>action('c');$('#touchChirp').onclick=chirp;
 
-function minimap(){if(round)return;const c=$('#minimap'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const xy=pos=>[14+(pos[0]+5)/10*(w-28),14+(pos[2]+6)/19*(h-33)];ctx.strokeStyle='#b8cdb277';ctx.lineWidth=1;ctx.strokeRect(14,14,w-28,h-33);const roomLine=z=>{let a=xy([-5,0,z]),b=xy([5,0,z]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(a[0]+(b[0]-a[0])*.3,a[1]);ctx.moveTo(a[0]+(b[0]-a[0])*.7,a[1]);ctx.lineTo(...b);ctx.stroke()};roomLine(-1.5);roomLine(3.5);roomLine(6);ctx.fillStyle='#afc5a6';ctx.font='11px system-ui';ctx.textAlign='center';const roomNames={zh:['厨房','客厅','前厅','车棚'],en:['KITCHEN','LOUNGE','FOYER','CAR PORCH'],ms:['DAPUR','TAMU','ANJUNG','PORCH'],ta:['சமையல்','கூடம்','வாசல்','கார்']}[settings.ui];[-5.4,-.9,4.65,9.5].forEach((z,i)=>ctx.fillText(roomNames[i],w/2,xy([0,0,z])[1]+4));locals.forEach(person=>{let [x,y]=xy(person.pos);ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=state.clues.includes(person.id)?'#9fb79c':'#ecc179';ctx.fill()});for(const b of wild()){
+function minimap(){if(round)return;const c=$('#minimap'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const xy=pos=>[14+(pos[0]+5)/10*(w-28),14+(pos[2]+6)/19*(h-33)];ctx.strokeStyle='#b8cdb277';ctx.lineWidth=1;ctx.strokeRect(14,14,w-28,h-33);const roomLine=z=>{let a=xy([-5,0,z]),b=xy([5,0,z]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(a[0]+(b[0]-a[0])*.3,a[1]);ctx.moveTo(a[0]+(b[0]-a[0])*.7,a[1]);ctx.lineTo(...b);ctx.stroke()};roomLine(-1.5);roomLine(3.5);roomLine(6);ctx.fillStyle='#afc5a6';ctx.font='11px system-ui';ctx.textAlign='center';const roomNames={zh:['厨房','客厅','前厅','车棚'],en:['KITCHEN','LOUNGE','FOYER','CAR PORCH'],ms:['DAPUR','TAMU','ANJUNG','PORCH'],ta:['சமையல்','கூடம்','வாசல்','கார்']}[settings.ui];[-5.4,-.9,4.65,9.5].forEach((z,i)=>ctx.fillText(roomNames[i],w/2,xy([0,0,z])[1]+4));locals.forEach(person=>{let [x,y]=xy(person.pos);ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=state.clues.includes(person.id)?'#9fb79c':'#ecc179';ctx.fill()});for(const item of remaining()){
+ const [mx,my]=xy(item.p);ctx.fillStyle='#ffd05b';ctx.beginPath();ctx.moveTo(mx,my-6);ctx.lineTo(mx+5,my);ctx.lineTo(mx,my+6);ctx.lineTo(mx-5,my);ctx.fill()
+ }for(const b of wild()){
  const [bx,by]=xy(b.p);ctx.fillStyle='#55ffdf';ctx.beginPath();ctx.arc(bx,by,4,0,Math.PI*2);ctx.fill()
  }let lp=xy(LIGHTS[light]);ctx.fillStyle='#ffe1a1';ctx.fillRect(lp[0]-3,lp[1]-3,6,6);const [x,y]=xy(p);ctx.fillStyle='#c9edb7';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c9edb7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+heading[0]*9,y+heading[2]*9);ctx.stroke()}
 function update(dt){t+=dt;hidden=Math.max(0,hidden);if(!tail&&t-lastTail>180){tail=true;toast(tr('regrown'));updateHud()}if(t>toastUntil)$('#toast').classList.remove('visible');
@@ -1025,7 +1280,7 @@ function update(dt){t+=dt;hidden=Math.max(0,hidden);if(!tail&&t-lastTail>180){ta
  trackCrew();
  if(round){tickRound(dt);return}
  let near=locals.reduce((a,b)=>V.len(V.sub(a.pos,p))<V.len(V.sub(b.pos,p))?a:b);let nd=Math.hypot(near.pos[0]-p[0],near.pos[2]-p[2]);let threatened=n[1]>.5&&p[1]<.3&&nd<1.25&&t>distracted&&t>hidden&&!dialogue;if(threatened)danger+=dt*.28;else danger-=dt*.19;danger=clamp(danger,0,1);if(danger>=1)respawn(tr('chased'));$('#suspicion').classList.toggle('hidden',danger<.07||dialogue!==null);$('#dangerBar').style.width=danger*100+'%';
- currentTarget=dialogue?null:targets();const nearestBug=insectPos.reduce((a,b)=>Math.min(a,V.len(V.sub(b,p))),100);let hint=$('#hint');if(!dialogue&&partition&&!currentTarget){hint.classList.remove('hidden');hint.textContent=tr('aroundDoor')}else if(!dialogue&&currentTarget){hint.classList.remove('hidden');let text=currentTarget.kind==='person'?tr('listen')+' · '+currentTarget.person.name+(state.clues.includes(currentTarget.person.id)?' ✓':''):currentTarget.buddy?tr('join')+' '+currentTarget.buddy.name:tr(currentTarget.kind);hint.replaceChildren();let b=document.createElement('b');b.textContent='E';hint.append(b,document.createTextNode(text))}else if(!dialogue&&nearestBug<1.85){hint.classList.remove('hidden');hint.textContent='Space · '+tr('catchHint')}else hint.classList.add('hidden');
+ currentTarget=dialogue?null:targets();const nearestBug=insectPos.reduce((a,b)=>Math.min(a,V.len(V.sub(b,p))),100);let hint=$('#hint');if(!dialogue&&partition&&!currentTarget){hint.classList.remove('hidden');hint.textContent=tr('aroundDoor')}else if(!dialogue&&currentTarget){hint.classList.remove('hidden');let text=currentTarget.item?txt(currentTarget.item.name):currentTarget.kind==='person'?tr('listen')+' · '+currentTarget.person.name+(state.clues.includes(currentTarget.person.id)?' ✓':''):currentTarget.buddy?tr('join')+' '+currentTarget.buddy.name:tr(currentTarget.kind);hint.replaceChildren();let b=document.createElement('b');b.textContent=currentTarget.item?.action==='chirp'?'Q':'E';hint.append(b,document.createTextNode(text))}else if(!dialogue&&nearestBug<1.85){hint.classList.remove('hidden');hint.textContent='Space · '+tr('catchHint')}else hint.classList.add('hidden');
  $('#weatherText').textContent=tr(t%100>73?'rain':'weather');const minute=42+Math.floor(t/12);$('#clock').textContent=String(19+Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
 }
 // World-up never follows the gecko's feet. Interpolate angles rather than
@@ -1054,6 +1309,7 @@ function render(time,dt){
  // People are baked into the static world; avoid rebuilding five meshes each frame.
  if(danger>.2){const person=locals.find(person=>Math.hypot(person.pos[0]-p[0],person.pos[2]-p[2])<2);if(person)m.sphere([person.pos[0]+.4,1.5,person.pos[2]-.3],[.1,.16,.035],[.3,.41,.31],8,4)}
  if(!first||!active)gecko(m,p,n,heading,time,moveAmount>0,tail,.54,!!partition&&!!n[0]);else{for(let side of [-1,1]){let foot=V.add(p,V.add(V.mul(r,side*.11),V.add(V.mul(f,.22),V.mul(n,.025))));m.sphere(foot,[.025,.012,.03],[.75,.7,.52],6,3)}}
+ if(active&&!round)for(const item of remaining())evidenceMesh(m,item,time);
  drawCrew(m,time);if(round)drawRound(m,round,time);
  if(droppedTail&&t<droppedTail.until){let a=droppedTail.p,dir=droppedTail.f;m.tube(a,V.add(a,V.mul(dir,-.3)),.025,[.66,.63,.47],6,.002)}
  if(tongue&&t<tongue.until)m.tube(tongue.start,tongue.end,.008,[.72,.35,.31],5);
