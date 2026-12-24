@@ -14,7 +14,7 @@ const speechSynthesis={getVoices:()=>['zh-CN','zh-MY','zh-HK','en-GB','ms-MY','t
 context.speechSynthesis=context.window.speechSynthesis=speechSynthesis;
 context.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
 const source=['engine','data','scene','porch','levels','game'].map(name=>readFileSync(`dist/${name}.js`,'utf8').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
-vm.createContext(context);vm.runInContext(source+`\n globalThis.test={beginRound,clearRound,arcade,pals,get:()=>({p,n,tail,screen,state,first,light,home,locals,round,trail,yaw,vp:renderer.vp,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextLevel,enterLevel,cases,progress,showLevels,blocked,action,targets,ui:updateText};`,context);
+vm.createContext(context);vm.runInContext(source+`\n globalThis.test={beginRound,clearRound,arcade,pals,roam,residents,followers,get:()=>({p,n,tail,screen,state,first,light,home,locals,round,trail,yaw,vp:renderer.vp,eye:cameraEye,obs:obstacles.length}),visit,position:(a,b)=>{p=a;n=b;carry=partition=null},hold:k=>keys.add(k),release:()=>keys.clear(),turn:a=>yaw=a,move:surfaceMove,start,render:(x=1)=>render(x,.016),tick:(d)=>update(d),catch:catchBug,open:openDialogue,close:closeDialogue,people:PEOPLE,settings,stories:STORIES,journal:renderJournal,interact,chirp,drop:dropTail,respawn,next:nextLevel,enterLevel,cases,progress,showLevels,blocked,action,targets,ui:updateText};`,context);
 const g=context.test;
 g.start();assert.equal(g.get().screen,'play');
 g.render();assert.ok(buffers>=3);
@@ -64,7 +64,7 @@ g.drop();assert.equal(g.get().tail,false);assert.equal(g.get().p[0],-4.78);g.tic
 g.next();assert.equal(g.get().state.level,1);assert.equal(g.get().state.caught,0);assert.equal(g.get().state.clues.length,0);assert.equal(g.get().state.solved,false);assert.ok(g.get().state.collection.includes(0));
 g.position([1.9,.04,3.35],[0,1,0]);let before=g.get().light;g.interact();assert.notEqual(g.get().light,before);
 g.position([.9,.04,-2.15],[0,1,0]);assert.equal(g.targets().kind,'tin');g.interact();
-g.position([-4.75,.22,2.85],[1,0,0]);assert.equal(g.targets().kind,'friend');g.interact();
+g.position(g.pals[0].p.slice(),[1,0,0]);assert.equal(g.targets().kind,'friend');g.interact();
 for(const lang of ['zh','en','ms','ta']){g.settings.ui=lang;g.ui();assert.ok(elements.get('#voiceNote').textContent.length>10)}
 g.action('escape');assert.equal(g.get().screen,'pause');g.action('escape');assert.equal(g.get().screen,'play');
 assert.ok(store.size>0);
@@ -115,12 +115,31 @@ for(const person of g.people){
 }
 g.get().state.level=oldNight;
 console.log('PASS: six chat reveals, four subtitle languages, original-language speech selection and replay with mock voices');
+// Exercise free roaming on all three actual collision maps, including pauses.
+let seed=72;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+for(let id=0;id<3;id++){
+ g.visit(id);
+ const group=g.pals.filter(b=>b.home===id).map(b=>({...b,p:b.origin.slice()}));
+ assert.equal(group.length,5);
+ for(let j=0;j<900;j++){
+  g.roam(group,.04,[10,0,0],g.blocked,g.get().locals,random);
+  for(const b of group){
+   if(b.floor)assert.ok(!g.blocked(b.p[0],b.p[2]),b.name);
+   else assert.equal(b.p[0],b.origin[0]);
+   if(b.moving)b.walked=true;else if(b.walked)b.paused=true;
+  }
+ }
+ for(const b of group)assert.ok(b.walked&&b.paused,b.name);
+ const near=group[0].p.slice();g.roam(group,.04,near,g.blocked,[],random);
+ assert.deepEqual([...group[0].p],[...near])
+}
 for(const b of g.pals){
  if(g.get().state.pals.includes(b.name))continue;
- g.visit(b.home);g.position([Math.sign(b.p[0])*4.55,.04,b.p[2]],[0,1,0]);
+ g.visit(b.home);g.position(b.p.slice(),b.n.slice());
  assert.equal(g.targets()?.buddy?.name,b.name);g.interact()
 }
-assert.equal(g.get().state.pals.length,6);
+assert.equal(g.get().state.pals.length,15);assert.equal(g.followers().length,4);
 g.visit(0);g.hold('w');for(let i=0;i<208;i++)g.tick(.02);g.release();g.render();
 assert.ok(g.get().trail.length>=49);
 g.get().state.caught=0;g.get().state.solved=false;
@@ -160,7 +179,7 @@ for(const fp of [false,true]){
   }
  }
 }
-console.log('PASS: both upright cameras, six recruits, trail and auto-catch, all three challenges, timeout, episode isolation');
+console.log('PASS: both upright cameras, 15 recruits, trail and auto-catch, all three challenges, timeout, episode isolation');
 // Find a reachable inspection spot instead of putting the player inside furniture.
 g.showLevels();assert.equal(elements.get('#levelGrid').children.length,6);
 g.get().state.slots={};g.get().state.solved=true;

@@ -1,5 +1,5 @@
 import {cases,levelText,evidenceMesh} from './levels.js';
-import {games,pals,pet,drawRound} from './porch.js';
+import {games,pals,pet,drawRound,roam} from './porch.js';
 import {Renderer,Mesh,V,clamp,project} from './engine.js';
 import {buildHouse,gecko,human,insects,LIGHTS,obstacles} from './scene.js';
 import {UI,PEOPLE,STORIES,CHATS} from './data.js';
@@ -245,9 +245,18 @@ const address={mei:0,lin:0,aina:1,oliver:1,ravi:2};
 let home=Number.isInteger(state.home)?clamp(state.home,0,2):0,locals=[],zoom=1.85,renderer;
 // Challenge rounds never mutate episode progress.
 let round=null,trail=[],assistAt=0,previousPlay=null;
-state.pals=pals.filter(b=>Array.isArray(state.pals)&&state.pals.includes(b.name)).map(b=>b.name);
+state.pals=[...new Set(Array.isArray(state.pals)?state.pals:[])].filter(name=>pals.some(b=>b.name===name));
 state.records=state.records||{};
 function wild(){return pals.filter(b=>b.home===home&&!state.pals.includes(b.name))}
+function followers(){return state.pals.slice(settings.quality==='low'?-4:-6)}
+function residents(){
+ const team=followers();
+ return pals.filter(b=>{
+  if(b.home!==home)return false;
+  const index=team.indexOf(b.name);
+  return index<0||!trail[(index+1)*8]
+ })
+}
 function trackCrew(){
  if(!state.pals.length)return;
  const d=trail.length?V.len(V.sub(p,trail[0].p)):Infinity;
@@ -258,16 +267,16 @@ function trackCrew(){
  }
  if(!round&&!dialogue&&t>=assistAt&&state.caught<5&&insectPos.some(x=>V.len(V.sub(x,p))<1.75)){
   assistAt=t+Math.max(3,8-state.pals.length);
-  state.caught++;toast(state.pals[state.caught%state.pals.length]+' '+tr('assist'));effect('catch');save();updateHud();checkEnding()
+  state.caught++;toast(followers()[state.caught%followers().length]+' '+tr('assist'));effect('catch');save();updateHud();checkEnding()
  }
 }
 function drawCrew(m,time){
- if(!round)for(const b of wild()){
-  if(V.len(V.sub(p,b.p))<6)pet(m,b,{p:b.p,n:[-Math.sign(b.p[0]),0,0],f:[0,1,0]},time*.2)
+ if(!round)for(const b of residents()){
+  if(V.len(V.sub(p,b.p))<6)pet(m,b,b,b.moving?b.step:time*.24+b.step)
  }
- state.pals.forEach((name,i)=>{
+ followers().forEach((name,i)=>{
   const pose=trail[(i+1)*8];
-  if(pose&&V.len(V.sub(pose.p,p))>.36)pet(m,pals.find(b=>b.name===name),pose,time+i)
+  if(pose&&V.len(V.sub(pose.p,p))>.36)pet(m,pals.find(b=>b.name===name),{...pose,moving:moveAmount>0},time*(moveAmount?1:.24)+i)
  })
 }
 function clearRound(){
@@ -517,8 +526,8 @@ function targets(){if(p[2]>11.7)return {kind:'visit'};let list=[];
   if(d<(item.action==='wall'?1.14:1.38))list.push({kind:'proof',item,d,priority:d-1.5})
  }
  for(const buddy of wild()){
-  const d=V.len(V.sub(buddy.p,p));if(d<1.5)list.push({kind:'friend',buddy,d,priority:d-.5})
- }locals.forEach(person=>{let d=V.len(V.sub([person.pos[0],1.2,person.pos[2]],p));if(d<2.55)list.push({kind:'person',person,d,priority:d-.1})});for(let item of [{kind:'lamp',p:[1.9,1.15,3.35],r:1.65},{kind:'tin',p:[.9,.12,-2.15],r:1.1}]){let d=V.len(V.sub(item.p,p));if(d<item.r)list.push({...item,d,priority:d-.35})}return list.sort((a,b)=>a.priority-b.priority)[0]}
+  const d=V.len(V.sub(buddy.p,p));if(d<1.45)list.push({kind:'friend',buddy,d,priority:d-.5})
+ }locals.forEach(person=>{let d=V.len(V.sub([person.pos[0],1.2,person.pos[2]],p));if(d<2.55)list.push({kind:'person',person,d,priority:d-.1})});for(let item of [{kind:'lamp',p:[1.9,1.15,3.35],r:1.65},{kind:'tin',p:[.9,.12,-2.15],r:1.1}]){let d=V.len(V.sub(item.p,p));if(d<item.r)list.push({...item,d,priority:d-(item.kind==='lamp'?1.35:.6)})}return list.sort((a,b)=>a.priority-b.priority)[0]}
 function interact(){if(round)return;if(screen!=='play')return;if(dialogue){if(t-dialogue.opened>.45)closeDialogue(true);return}const target=targets();if(!target)return;if(target.item){
   if(target.item.action==='chirp'){toast(tr('chirpFind'));return}
   if(target.item.action==='wall'&&n[1]!==0){toast(tr('wallFind'));return}
@@ -600,6 +609,7 @@ function update(dt){t+=dt;hidden=Math.max(0,hidden);if(!tail&&t-lastTail>180){ta
  }}
  if(round&&p[2]<6.45){p[2]=6.45;if(partition)land()}
  trackCrew();
+ if(!round&&!dialogue)roam(residents(),dt,p,blocked,locals);
  if(round){tickRound(dt);return}
  let near=locals.reduce((a,b)=>V.len(V.sub(a.pos,p))<V.len(V.sub(b.pos,p))?a:b);let nd=Math.hypot(near.pos[0]-p[0],near.pos[2]-p[2]);let threatened=n[1]>.5&&p[1]<.3&&nd<1.25&&t>distracted&&t>hidden&&!dialogue;if(threatened)danger+=dt*.28;else danger-=dt*.19;danger=clamp(danger,0,1);if(danger>=1)respawn(tr('chased'));$('#suspicion').classList.toggle('hidden',danger<.07||dialogue!==null);$('#dangerBar').style.width=danger*100+'%';
  currentTarget=dialogue?null:targets();const nearestBug=insectPos.reduce((a,b)=>Math.min(a,V.len(V.sub(b,p))),100);let hint=$('#hint');if(!dialogue&&partition&&!currentTarget){hint.classList.remove('hidden');hint.textContent=tr('aroundDoor')}else if(!dialogue&&currentTarget){hint.classList.remove('hidden');let text=currentTarget.item?txt(currentTarget.item.name):currentTarget.kind==='person'?tr('listen')+' · '+currentTarget.person.name+(state.clues.includes(currentTarget.person.id)?' ✓':''):currentTarget.buddy?tr('join')+' '+currentTarget.buddy.name:tr(currentTarget.kind);hint.replaceChildren();let b=document.createElement('b');b.textContent=currentTarget.item?.action==='chirp'?'Q':'E';hint.append(b,document.createTextNode(text))}else if(!dialogue&&nearestBug<1.85){hint.classList.remove('hidden');hint.textContent='Space · '+tr('catchHint')}else hint.classList.add('hidden');

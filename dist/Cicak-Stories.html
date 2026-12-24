@@ -293,7 +293,7 @@ Object.assign(UI,{
  join:row('招募','Recruit','Ajak','சேர்க்க'),
  joined:row('加入了！靠近虫群会帮忙抓虫。','joined! Get near a swarm for help.','dah ikut! Dekati kelkatu untuk bantuan.','சேர்ந்தது! ஈசல் அருகில் உதவும்.'),
  assist:row('帮你抓了一只！','caught one for you!','tolong tangkap satu!','ஒன்றைப் பிடித்தது!'),
- crewTip:row('小地图的青点是伙伴，靠近按 E 招募。','Find teal dots on the map. Press E nearby to recruit.','Cari titik hijau biru. Tekan E untuk ajak.','வரைபடத்தில் பச்சை புள்ளி அருகில் E அழுத்து.'),
+ crewTip:row('青点是可招募的伙伴，靠近按 E。最近加入的伙伴会跟随，其余留在家里活动。','Press E near teal dots to recruit. Recent recruits follow. The rest roam at home.','Tekan E dekat titik hijau biru. Kawan baharu ikut, yang lain berkeliaran di rumah.','பச்சைப் புள்ளி அருகில் E அழுத்து. புதிய நண்பர்கள் பின்தொடர்வர். மற்றவர்கள் வீட்டில் உலாவுவர்.'),
  upRun:row('往上爬','Climb up','Panjat','மேலே ஏறு'),
  downRun:row('落地','Drop down','Turun','கீழே இறங்கு')
 });
@@ -532,22 +532,64 @@ const pals=[
  {name:'Kaya',home:0,p:[-4.86,.46,2.85],color:[.6,.79,.43]},
  {name:'Milo',home:0,p:[4.86,.72,10.5],color:[.69,.43,.26]},
  {name:'Pandan',home:1,p:[-4.86,.85,8.3],color:[.32,.71,.57]},
- {name:'Teh Tarik',home:1,p:[4.86,1.36,-4.7],color:[.97,.67,.33]},
+ {name:'Teh Tarik',home:1,p:[4.86,.76,2.38],color:[.97,.67,.33]},
  {name:'Susu',home:2,p:[4.86,.65,8.6],color:[.94,.91,.76]},
- {name:'Kopi',home:2,p:[-4.86,1.18,2.45],color:[.48,.37,.32]}
+ {name:'Kopi',home:2,p:[-4.86,1.18,2.68],color:[.48,.37,.32]}
 ];
+for(const [home,names] of [
+ [0,['Cendol','Kacang','Lemongrass']],
+ [1,['Sambal','Bandung','Gula Melaka']],
+ [2,['Murukku','Lassi','Kari']]
+]){
+ const colors=[[.47,.81,.64],[.76,.56,.39],[.78,.8,.37],[.85,.35,.21],[.91,.58,.6],[.44,.29,.22],[.84,.59,.24],[.9,.85,.61],[.85,.46,.2]];
+ names.forEach((name,i)=>pals.push({name,home,p:[[.18,.034,2.28],[1.8,.034,-4.8],[-.7,.034,9.45]][i],floor:true,color:colors[home*3+i]}))
+}
+for(const [i,b] of pals.entries()){
+ b.origin=b.p.slice();b.n=b.floor?[0,1,0]:[-Math.sign(b.p[0]),0,0];
+ b.f=b.floor?[0,0,-1]:[0,1,0];b.speed=.48+.12*(i%5);
+ b.rest=.15+i%4*.14;b.left=0;b.step=i;b.moving=false;
+}
+// A short straight dash followed by a pause. Test every step against the
+// existing house colliders, so a new target never teleports through a wall.
+function roam(buddies,dt,player,blocked,people,random=Math.random){
+ for(const b of buddies){
+  b.moving=false;
+  const d=Math.hypot(...V.sub(b.p,player));
+  if(d<1.22)continue;
+  if(b.rest>0){b.rest-=dt;continue}
+  if(b.left<=0){
+   const angle=random()*Math.PI*2;
+   b.f=b.floor?[Math.cos(angle),0,Math.sin(angle)]:[0,Math.cos(angle),Math.sin(angle)];
+   b.left=.45+random()*1.8
+  }
+  const step=Math.min(b.left,b.speed*dt,.06);
+  const next=V.add(b.p,V.mul(b.f,step)),[x,y,z]=next;
+  const stop=b.floor?
+   Math.abs(x)>4.55||z< -5.48||z>11.42||blocked(x,z)||Math.hypot(x-1.9,z-3.35)<1.4||Math.hypot(x-.9,z+2.15)<1.05||people.some(h=>Math.hypot(x-h.pos[0],z-h.pos[2])<.42):
+   y<.32||y>1.42||Math.abs(z-b.origin[2])>.95||z< -5.74||
+   z>11.45||
+   (x<0&&z<2.42&&z>-.48&&y<1.29)||[-1.5,3.5,6].some(w=>Math.abs(z-w)<.38)||(x>0&&z<6&&y>1.03);
+  if(stop||buddies.some(o=>o!==b&&V.len(V.sub(o.p,next))<.48)){
+   b.rest=.12+random()*.31;b.left=0;continue
+  }
+  b.p=next;b.left-=step;b.step+=step*1.6;b.moving=true;
+  if(b.left<=0)b.rest=.45+random()*2.25
+ }
+}
 function pet(m,buddy,pose,time){
  const {p,n,f}=pose,r=V.norm(V.cross(f,n)),c=buddy.color;
  const at=(x,y,z)=>V.add(p,V.add(V.mul(n,y),V.add(V.mul(f,z),V.mul(r,x))));
+ const walk=pose.moving===false?0:Math.sin(time*13);
+ const glance=pose.moving===false?.018*Math.sin(time*2):0;
  const a=at(0,.028,-.08),b=at(0,.032,.07),tip=at(.04*Math.sin(time*6),.014,-.21);
  m.tube(a,b,.029,c,6,.026);m.tube(a,tip,.021,c,5,.01);m.tube(tip,at(.055*Math.sin(time*6-.7),.01,-.32),.01,c,4,.001);
- m.tube(b,at(0,.028,.15),.046,c,6,.016);
+ m.tube(b,at(glance,.028,.15),.046,c,6,.016);
  for(const side of [-1,1]){
-  m.sphere(at(side*.031,.054,.102),[.009,.009,.009],[.09,.09,.05],4,3);
+  m.sphere(at(side*.031+glance*.6,.054,.102),[.009,.009,.009],[.09,.09,.05],4,3);
   for(const end of [-1,1]){
    const knee=at(side*.06,.036,end*.032);
    m.tube(at(0,.03,end*.05),knee,.011,c,4);
-   m.tube(knee,at(side*.08,.008,end*.083+side*end*Math.sin(time*13)*.015),.009,c,4,.005)
+   m.tube(knee,at(side*.08,.008,end*.083+side*end*walk*.015),.009,c,4,.005)
   }
  }
  for(let i=0;i<=buddy.home;i++)m.tube(at(-.019,.053,-i*.026),at(.019,.053,-i*.026),.005,[.24,.23,.19],4)
@@ -923,9 +965,18 @@ const address={mei:0,lin:0,aina:1,oliver:1,ravi:2};
 let home=Number.isInteger(state.home)?clamp(state.home,0,2):0,locals=[],zoom=1.85,renderer;
 // Challenge rounds never mutate episode progress.
 let round=null,trail=[],assistAt=0,previousPlay=null;
-state.pals=pals.filter(b=>Array.isArray(state.pals)&&state.pals.includes(b.name)).map(b=>b.name);
+state.pals=[...new Set(Array.isArray(state.pals)?state.pals:[])].filter(name=>pals.some(b=>b.name===name));
 state.records=state.records||{};
 function wild(){return pals.filter(b=>b.home===home&&!state.pals.includes(b.name))}
+function followers(){return state.pals.slice(settings.quality==='low'?-4:-6)}
+function residents(){
+ const team=followers();
+ return pals.filter(b=>{
+  if(b.home!==home)return false;
+  const index=team.indexOf(b.name);
+  return index<0||!trail[(index+1)*8]
+ })
+}
 function trackCrew(){
  if(!state.pals.length)return;
  const d=trail.length?V.len(V.sub(p,trail[0].p)):Infinity;
@@ -936,16 +987,16 @@ function trackCrew(){
  }
  if(!round&&!dialogue&&t>=assistAt&&state.caught<5&&insectPos.some(x=>V.len(V.sub(x,p))<1.75)){
   assistAt=t+Math.max(3,8-state.pals.length);
-  state.caught++;toast(state.pals[state.caught%state.pals.length]+' '+tr('assist'));effect('catch');save();updateHud();checkEnding()
+  state.caught++;toast(followers()[state.caught%followers().length]+' '+tr('assist'));effect('catch');save();updateHud();checkEnding()
  }
 }
 function drawCrew(m,time){
- if(!round)for(const b of wild()){
-  if(V.len(V.sub(p,b.p))<6)pet(m,b,{p:b.p,n:[-Math.sign(b.p[0]),0,0],f:[0,1,0]},time*.2)
+ if(!round)for(const b of residents()){
+  if(V.len(V.sub(p,b.p))<6)pet(m,b,b,b.moving?b.step:time*.24+b.step)
  }
- state.pals.forEach((name,i)=>{
+ followers().forEach((name,i)=>{
   const pose=trail[(i+1)*8];
-  if(pose&&V.len(V.sub(pose.p,p))>.36)pet(m,pals.find(b=>b.name===name),pose,time+i)
+  if(pose&&V.len(V.sub(pose.p,p))>.36)pet(m,pals.find(b=>b.name===name),{...pose,moving:moveAmount>0},time*(moveAmount?1:.24)+i)
  })
 }
 function clearRound(){
@@ -1195,8 +1246,8 @@ function targets(){if(p[2]>11.7)return {kind:'visit'};let list=[];
   if(d<(item.action==='wall'?1.14:1.38))list.push({kind:'proof',item,d,priority:d-1.5})
  }
  for(const buddy of wild()){
-  const d=V.len(V.sub(buddy.p,p));if(d<1.5)list.push({kind:'friend',buddy,d,priority:d-.5})
- }locals.forEach(person=>{let d=V.len(V.sub([person.pos[0],1.2,person.pos[2]],p));if(d<2.55)list.push({kind:'person',person,d,priority:d-.1})});for(let item of [{kind:'lamp',p:[1.9,1.15,3.35],r:1.65},{kind:'tin',p:[.9,.12,-2.15],r:1.1}]){let d=V.len(V.sub(item.p,p));if(d<item.r)list.push({...item,d,priority:d-.35})}return list.sort((a,b)=>a.priority-b.priority)[0]}
+  const d=V.len(V.sub(buddy.p,p));if(d<1.45)list.push({kind:'friend',buddy,d,priority:d-.5})
+ }locals.forEach(person=>{let d=V.len(V.sub([person.pos[0],1.2,person.pos[2]],p));if(d<2.55)list.push({kind:'person',person,d,priority:d-.1})});for(let item of [{kind:'lamp',p:[1.9,1.15,3.35],r:1.65},{kind:'tin',p:[.9,.12,-2.15],r:1.1}]){let d=V.len(V.sub(item.p,p));if(d<item.r)list.push({...item,d,priority:d-(item.kind==='lamp'?1.35:.6)})}return list.sort((a,b)=>a.priority-b.priority)[0]}
 function interact(){if(round)return;if(screen!=='play')return;if(dialogue){if(t-dialogue.opened>.45)closeDialogue(true);return}const target=targets();if(!target)return;if(target.item){
   if(target.item.action==='chirp'){toast(tr('chirpFind'));return}
   if(target.item.action==='wall'&&n[1]!==0){toast(tr('wallFind'));return}
@@ -1278,6 +1329,7 @@ function update(dt){t+=dt;hidden=Math.max(0,hidden);if(!tail&&t-lastTail>180){ta
  }}
  if(round&&p[2]<6.45){p[2]=6.45;if(partition)land()}
  trackCrew();
+ if(!round&&!dialogue)roam(residents(),dt,p,blocked,locals);
  if(round){tickRound(dt);return}
  let near=locals.reduce((a,b)=>V.len(V.sub(a.pos,p))<V.len(V.sub(b.pos,p))?a:b);let nd=Math.hypot(near.pos[0]-p[0],near.pos[2]-p[2]);let threatened=n[1]>.5&&p[1]<.3&&nd<1.25&&t>distracted&&t>hidden&&!dialogue;if(threatened)danger+=dt*.28;else danger-=dt*.19;danger=clamp(danger,0,1);if(danger>=1)respawn(tr('chased'));$('#suspicion').classList.toggle('hidden',danger<.07||dialogue!==null);$('#dangerBar').style.width=danger*100+'%';
  currentTarget=dialogue?null:targets();const nearestBug=insectPos.reduce((a,b)=>Math.min(a,V.len(V.sub(b,p))),100);let hint=$('#hint');if(!dialogue&&partition&&!currentTarget){hint.classList.remove('hidden');hint.textContent=tr('aroundDoor')}else if(!dialogue&&currentTarget){hint.classList.remove('hidden');let text=currentTarget.item?txt(currentTarget.item.name):currentTarget.kind==='person'?tr('listen')+' · '+currentTarget.person.name+(state.clues.includes(currentTarget.person.id)?' ✓':''):currentTarget.buddy?tr('join')+' '+currentTarget.buddy.name:tr(currentTarget.kind);hint.replaceChildren();let b=document.createElement('b');b.textContent=currentTarget.item?.action==='chirp'?'Q':'E';hint.append(b,document.createTextNode(text))}else if(!dialogue&&nearestBug<1.85){hint.classList.remove('hidden');hint.textContent='Space · '+tr('catchHint')}else hint.classList.add('hidden');

@@ -140,7 +140,7 @@ Object.assign(UI,{
  join:row('招募','Recruit','Ajak','சேர்க்க'),
  joined:row('加入了！靠近虫群会帮忙抓虫。','joined! Get near a swarm for help.','dah ikut! Dekati kelkatu untuk bantuan.','சேர்ந்தது! ஈசல் அருகில் உதவும்.'),
  assist:row('帮你抓了一只！','caught one for you!','tolong tangkap satu!','ஒன்றைப் பிடித்தது!'),
- crewTip:row('小地图的青点是伙伴，靠近按 E 招募。','Find teal dots on the map. Press E nearby to recruit.','Cari titik hijau biru. Tekan E untuk ajak.','வரைபடத்தில் பச்சை புள்ளி அருகில் E அழுத்து.'),
+ crewTip:row('青点是可招募的伙伴，靠近按 E。最近加入的伙伴会跟随，其余留在家里活动。','Press E near teal dots to recruit. Recent recruits follow. The rest roam at home.','Tekan E dekat titik hijau biru. Kawan baharu ikut, yang lain berkeliaran di rumah.','பச்சைப் புள்ளி அருகில் E அழுத்து. புதிய நண்பர்கள் பின்தொடர்வர். மற்றவர்கள் வீட்டில் உலாவுவர்.'),
  upRun:row('往上爬','Climb up','Panjat','மேலே ஏறு'),
  downRun:row('落地','Drop down','Turun','கீழே இறங்கு')
 });

@@ -11,22 +11,64 @@ export const pals=[
  {name:'Kaya',home:0,p:[-4.86,.46,2.85],color:[.6,.79,.43]},
  {name:'Milo',home:0,p:[4.86,.72,10.5],color:[.69,.43,.26]},
  {name:'Pandan',home:1,p:[-4.86,.85,8.3],color:[.32,.71,.57]},
- {name:'Teh Tarik',home:1,p:[4.86,1.36,-4.7],color:[.97,.67,.33]},
+ {name:'Teh Tarik',home:1,p:[4.86,.76,2.38],color:[.97,.67,.33]},
  {name:'Susu',home:2,p:[4.86,.65,8.6],color:[.94,.91,.76]},
- {name:'Kopi',home:2,p:[-4.86,1.18,2.45],color:[.48,.37,.32]}
+ {name:'Kopi',home:2,p:[-4.86,1.18,2.68],color:[.48,.37,.32]}
 ];
+for(const [home,names] of [
+ [0,['Cendol','Kacang','Lemongrass']],
+ [1,['Sambal','Bandung','Gula Melaka']],
+ [2,['Murukku','Lassi','Kari']]
+]){
+ const colors=[[.47,.81,.64],[.76,.56,.39],[.78,.8,.37],[.85,.35,.21],[.91,.58,.6],[.44,.29,.22],[.84,.59,.24],[.9,.85,.61],[.85,.46,.2]];
+ names.forEach((name,i)=>pals.push({name,home,p:[[.18,.034,2.28],[1.8,.034,-4.8],[-.7,.034,9.45]][i],floor:true,color:colors[home*3+i]}))
+}
+for(const [i,b] of pals.entries()){
+ b.origin=b.p.slice();b.n=b.floor?[0,1,0]:[-Math.sign(b.p[0]),0,0];
+ b.f=b.floor?[0,0,-1]:[0,1,0];b.speed=.48+.12*(i%5);
+ b.rest=.15+i%4*.14;b.left=0;b.step=i;b.moving=false;
+}
+// A short straight dash followed by a pause. Test every step against the
+// existing house colliders, so a new target never teleports through a wall.
+export function roam(buddies,dt,player,blocked,people,random=Math.random){
+ for(const b of buddies){
+  b.moving=false;
+  const d=Math.hypot(...V.sub(b.p,player));
+  if(d<1.22)continue;
+  if(b.rest>0){b.rest-=dt;continue}
+  if(b.left<=0){
+   const angle=random()*Math.PI*2;
+   b.f=b.floor?[Math.cos(angle),0,Math.sin(angle)]:[0,Math.cos(angle),Math.sin(angle)];
+   b.left=.45+random()*1.8
+  }
+  const step=Math.min(b.left,b.speed*dt,.06);
+  const next=V.add(b.p,V.mul(b.f,step)),[x,y,z]=next;
+  const stop=b.floor?
+   Math.abs(x)>4.55||z< -5.48||z>11.42||blocked(x,z)||Math.hypot(x-1.9,z-3.35)<1.4||Math.hypot(x-.9,z+2.15)<1.05||people.some(h=>Math.hypot(x-h.pos[0],z-h.pos[2])<.42):
+   y<.32||y>1.42||Math.abs(z-b.origin[2])>.95||z< -5.74||
+   z>11.45||
+   (x<0&&z<2.42&&z>-.48&&y<1.29)||[-1.5,3.5,6].some(w=>Math.abs(z-w)<.38)||(x>0&&z<6&&y>1.03);
+  if(stop||buddies.some(o=>o!==b&&V.len(V.sub(o.p,next))<.48)){
+   b.rest=.12+random()*.31;b.left=0;continue
+  }
+  b.p=next;b.left-=step;b.step+=step*1.6;b.moving=true;
+  if(b.left<=0)b.rest=.45+random()*2.25
+ }
+}
 export function pet(m,buddy,pose,time){
  const {p,n,f}=pose,r=V.norm(V.cross(f,n)),c=buddy.color;
  const at=(x,y,z)=>V.add(p,V.add(V.mul(n,y),V.add(V.mul(f,z),V.mul(r,x))));
+ const walk=pose.moving===false?0:Math.sin(time*13);
+ const glance=pose.moving===false?.018*Math.sin(time*2):0;
  const a=at(0,.028,-.08),b=at(0,.032,.07),tip=at(.04*Math.sin(time*6),.014,-.21);
  m.tube(a,b,.029,c,6,.026);m.tube(a,tip,.021,c,5,.01);m.tube(tip,at(.055*Math.sin(time*6-.7),.01,-.32),.01,c,4,.001);
- m.tube(b,at(0,.028,.15),.046,c,6,.016);
+ m.tube(b,at(glance,.028,.15),.046,c,6,.016);
  for(const side of [-1,1]){
-  m.sphere(at(side*.031,.054,.102),[.009,.009,.009],[.09,.09,.05],4,3);
+  m.sphere(at(side*.031+glance*.6,.054,.102),[.009,.009,.009],[.09,.09,.05],4,3);
   for(const end of [-1,1]){
    const knee=at(side*.06,.036,end*.032);
    m.tube(at(0,.03,end*.05),knee,.011,c,4);
-   m.tube(knee,at(side*.08,.008,end*.083+side*end*Math.sin(time*13)*.015),.009,c,4,.005)
+   m.tube(knee,at(side*.08,.008,end*.083+side*end*walk*.015),.009,c,4,.005)
   }
  }
  for(let i=0;i<=buddy.home;i++)m.tube(at(-.019,.053,-i*.026),at(.019,.053,-i*.026),.005,[.24,.23,.19],4)
