@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 let buffers=0;
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>({}),createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),bufferData:(_,data)=>{assert.ok([...data].every(Number.isFinite));buffers++}}, {get:(t,k)=>k in t?t[k]:k.toUpperCase()===k?1:()=>{}});
-class Element{constructor(){this.children=[];this.style={};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.clientWidth=1280;this.clientHeight=720;this.width=1280;this.height=720;this.textContent='';this.value='';this.type=''}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}addEventListener(){}getContext(type){return type==='2d'?new Proxy({},{get:()=>()=>{}}):gl}}
+class Element{constructor(){this.children=[];this.style={setProperty(k,v){this[k]=v}};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.clientWidth=1280;this.clientHeight=720;this.width=1280;this.height=720;this.textContent='';this.value='';this.type=''}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}addEventListener(){}getContext(type){return type==='2d'?new Proxy({},{get:()=>()=>{}}):gl}}
 const elements=new Map();const document={documentElement:{},querySelector(s){if(!elements.has(s))elements.set(s,new Element());return elements.get(s)},querySelectorAll(){return[]},createElement(){return new Element()},createTextNode(text){return text},addEventListener(){}};
 const store=new Map();let playing;
 class FakeAudio{constructor(src){this.src=src;playing=this}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}}
@@ -218,23 +218,23 @@ console.log('PASS: 18 evidence interactions, 50/50 scoring, switching levels, al
 const oldRecords={...g.get().state.records};
 for(const tier of [0,1,2]){
  g.arcade();elements.get('#difficulty').children[tier].onclick();
- for(const mode of ['hunt','relay','oyen','roti','drinks','mozzie']){
+ for(const mode of ['hunt','relay','oyen','mothHunt','wallTrail','nestGuard']){
   g.beginRound(mode);const a=g.get().round;
   assert.equal(a.rule.tier,tier);
   assert.equal(a.rule.key,tier===1?mode:mode+'-'+tier);
   if(!a.rule.mini){g.tick(a.left+1);assert.equal(g.get().screen,'result');continue}
   g.action('escape');assert.equal(g.get().screen,'pause');g.action('escape');
-  if(mode==='roti'){const old=a.left;g.action(' ');assert.equal(a.left,old-2)}
-  if(mode==='mozzie'){const old=a.left;a.buttons[(a.mosquito+1)%9].onclick();assert.equal(a.left,old-2)}
+  if(mode==='mothHunt'){const old=a.left;g.action(' ');assert.equal(a.left,old-2)}
+  if(mode==='nestGuard'){assert.notEqual(a.ant,4);g.tick(1.6/a.rule.speed);assert.equal(a.chain,0);assert.ok(a.left<a.rule.seconds-1.6/a.rule.speed-1.9);g.tick(.22);const old=a.left;a.buttons[(a.ant+1)%9].onclick();assert.equal(a.left,old-2)}
   for(let j=0;j<a.rule.goal;j++){
-   if(mode==='roti'){
+   if(mode==='mothHunt'){
     for(let f=0;f<120&&(a.cool>0||Math.abs(a.cursor-a.center)>a.width/2);f++)g.tick(.02);
     g.action(' ')
-   }else if(mode==='drinks'){
-    assert.ok(a.show);a.buttons[a.order[0]].onclick();assert.equal(a.index,0);
+   }else if(mode==='wallTrail'){
+    assert.ok(a.show);assert.ok(a.order.slice(1).every((v,i)=>[1,2].includes(v^a.order[i])));a.buttons[a.order[0]].onclick();assert.equal(a.index,0);
     g.tick(.4+a.beat*a.order.length);
     for(const i of a.order.slice())g.action(String(i+1))
-   }else{g.tick(.22);a.buttons[a.mosquito].onclick()}
+   }else{g.tick(.22);a.buttons[a.ant].onclick()}
    assert.equal(a.count,j+1)
   }
   assert.equal(g.get().screen,'result');assert.ok(g.get().state.records[a.rule.key]>0);

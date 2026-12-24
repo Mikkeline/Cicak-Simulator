@@ -5,9 +5,9 @@ import {V} from './engine.js';
 export const games={
  hunt:{seconds:50,goal:12,points:[[0,.98,9.6],[-3.6,1.05,8],[3.2,1.1,8.6],[0,1.05,11.7]]},
  relay:{seconds:60,goal:7,points:[[2,.05,9.6],[4.81,1.65,9.6],[3.4,3.53,9.6],[0,3.53,9.6],[-3.8,3.53,9.6],[-3.8,.05,9.6],[0,.05,11.9]]},
- roti:{seconds:24,goal:6,mini:true},
- drinks:{seconds:48,goal:4,mini:true},
- mozzie:{seconds:26,goal:10,mini:true},
+ mothHunt:{seconds:24,goal:6,mini:true},
+ wallTrail:{seconds:48,goal:4,mini:true},
+ nestGuard:{seconds:26,goal:10,mini:true},
  oyen:{seconds:45,goal:6,points:[[-2,.08,10],[1,.08,7.3],[3.8,.08,10.4],[0,.08,12],[-3.6,.08,8],[2,.08,9.6]]}
 };
 export const pals=[

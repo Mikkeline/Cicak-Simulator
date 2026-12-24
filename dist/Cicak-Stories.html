@@ -84,10 +84,18 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 #miniGrid button{color:#e7efda;background:#255244;border:2px solid #ffffff22;border-radius:14px;height:clamp(48px,12vh,100px);font-size:clamp(26px,5vh,46px);touch-action:manipulation}
 #miniGrid small{display:block;font-size:12px;color:inherit}
 #miniGrid button.lit,#miniGrid button:active{color:#21382c;background:#ffda89;border-color:#fff3ba}
-#miniGrid.drinks{grid-template-columns:1fr 1fr}
-#miniGrid.roti{grid-template-columns:1fr}
-#miniGrid.roti button{margin:auto;width:min(40vw,28vh,192px);height:auto;aspect-ratio:1;border:9px solid #515047;border-radius:50%;box-shadow:0 0 0 5px #152620;background:repeating-radial-gradient(ellipse at 45% 52%,#e6a54d 0,#fcd481 6px,#f3bc64 10px,#bf682d 13px,#ffdb96 15px)}
-#miniGrid.roti button.lit{transform:rotate(20deg) scale(.9)}
+#miniGrid.wallTrail{grid-template-columns:1fr 1fr}
+#miniGrid.mothHunt{grid-template-columns:1fr}
+#miniGrid.mothHunt button{margin:auto;width:min(44vw,24vh,168px);height:auto;aspect-ratio:1;border-radius:50%;font-size:min(22vw,12vh,84px);background:radial-gradient(#ffe3a0,#bc873c 60%,#724826);box-shadow:0 0 28px #ffc35c44;transition:transform .12s}
+#miniGrid.mothHunt button.lit{transform:translateY(18%) scale(1.1)}
+#needle:after{content:'🦋';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;filter:sepia(1)}
+#miniGrid.wallTrail button{position:relative;box-shadow:inset 0 -5px #0002}
+#miniGrid.wallTrail button.lit:before{content:'🦎'}
+#miniGrid.wallTrail small{position:absolute;left:8px;top:5px}
+#miniGrid.nestGuard button:nth-child(5){background:#775736;font-size:clamp(17px,3.4vh,32px)}
+#miniGrid.nestGuard button:nth-child(5):before{content:'🦎';position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(28px,5vh,48px);transition:transform .13s;z-index:2;pointer-events:none;transform:var(--reach,translate(-22%,-12%))}
+#miniGrid.nestGuard button:nth-child(5) span{display:inline-block;transform:translate(55%,20%)}
+#miniGrid.nestGuard span{display:inline-block;pointer-events:none}
 #timing{height:18px;margin:25px 4px 8px;background:#984c32;position:relative;border-radius:6px}
 #sweetSpot{position:absolute;height:100%;background:#86db89}
 #needle{position:absolute;width:5px;top:-6px;height:30px;background:#fff9dc;box-shadow:0 0 4px #17271a;border-radius:4px;transform:translateX(-50%)}
@@ -96,8 +104,8 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 #hud.tableGame #raceHud{top:24px}
 @media(max-width:620px){#events{grid-template-columns:1fr}#events button{min-height:0}}
 @media(max-height:520px){#mini{padding-top:54px}.miniPanel{padding:9px}#miniPrompt{margin:6px 0}#hud.tableGame #raceHud{top:4px}#miniGrid button{height:clamp(40px,15vh,70px)}#miniFeedback{margin-top:5px}}
-#miniGrid.mozzie button{position:relative}
-#miniGrid.mozzie small{position:absolute;top:4px;left:6px;color:#c1d3bc}
+#miniGrid.nestGuard button{position:relative}
+#miniGrid.nestGuard small{position:absolute;top:4px;left:6px;color:#c1d3bc}
 #hud.tableGame .brand{visibility:hidden}
 </style>
 </head>
@@ -335,16 +343,16 @@ Object.assign(UI,{
  easyGame:row('轻松','Easy','Santai','எளிது'),
  normalGame:row('普通','Normal','Biasa','சாதாரணம்'),
  hardGame:row('困难','Hard','Sukar','கடினம்'),
- roti:row('飞饼翻翻乐','Roti flip','Tebar roti','ரோட்டி வீச்சு'),
- rotiTip:row('指针进绿区时点飞饼或按空格，翻好 6 张。','Tap the roti or press Space in the green zone. Flip 6.','Tekan roti atau Space dalam zon hijau. Siapkan 6 roti.','பச்சையில் ரோட்டி அல்லது Space அழுத்து. 6 ரோட்டிகள்.'),
- drinks:row('嘛嘛档记单王','Mamak orders','Pesanan mamak','மாமாக் ஆர்டர்'),
- drinksTip:row('记住闪亮的饮料顺序，再照顺序点。完成 4 单。','Watch the drinks light up. Repeat in order for 4 orders.','Ingat urutan minuman yang menyala. Ulang untuk 4 pesanan.','ஒளிரும் பான வரிசையை நினைவில் வைத்து 4 முறை செய்.'),
- mozzie:row('蚊子大扫荡','Mosquito patrol','Buru nyamuk','கொசு வேட்டை'),
- mozzieTip:row('点掉 10 只蚊子，别拍到 cicak 伙伴！','Tap 10 mosquitoes. Spare the geckos!','Tepuk 10 nyamuk. Jangan kena cicak!','10 கொசுக்களைத் தட்டு. பல்லிகளைத் தவிர்!'),
- watchOrder:row('看清顺序…','Watch the order…','Ingat urutan…','வரிசையைக் கவனி…'),
- repeatOrder:row('轮到你了','Your turn','Giliran anda','உன் முறை'),
- flipNow:row('绿区翻饼 · 空格 / 点按','Flip on green · Space / Tap','Hijau · Space / Tekan','பச்சை · Space / தட்டு'),
- swatNow:row('抓蚊子，放过壁虎','Mosquitoes only','Nyamuk sahaja','கொசு மட்டும்'),
+ mothHunt:row('灯下大餐','Lamplight supper','Jamuan bawah lampu','விளக்கொளி விருந்து'),
+ mothHuntTip:row('帮壁虎抓 6 只飞蛾。飞蛾进入绿区时点屏幕上的壁虎或按空格。','Catch 6 moths. Tap the gecko or press Space when the moth enters the green zone.','Bantu cicak tangkap 6 rama-rama malam. Tekan cicak atau Space dalam zon hijau.','பச்சைப் பகுதிக்குள் அந்துப்பூச்சி வந்ததும் பல்லியைத் தட்டு அல்லது Space அழுத்து. 6 பூச்சிகளைப் பிடி.'),
+ wallTrail:row('深夜爬墙记','Midnight wall climb','Cicak panjat malam','நள்ளிரவுச் சுவரேற்றம்'),
+ wallTrailTip:row('记住小壁虎爬过的墙砖，按顺序点回去。走完 4 段路。','Watch the gecko climb. Tap the tiles in the same order to complete 4 paths.','Ingat laluan cicak. Tekan jubin mengikut urutan untuk habiskan 4 laluan.','பல்லி சென்ற வரிசையில் கற்களைத் தட்டு. 4 பாதைகளை முடி.'),
+ nestGuard:row('壁虎护蛋记','Guard the gecko eggs','Jaga telur cicak','பல்லி முட்டைகளைக் காப்பாற்று'),
+ nestGuardTip:row('点靠近蛋窝的蚂蚁，让壁虎赶走 10 只。别碰蛋！','Tap ants before they reach the nest. Chase away 10 and spare the eggs!','Tekan semut sebelum sampai ke sarang. Halau 10 ekor tanpa menyentuh telur!','கூட்டை அடையும் முன் 10 எறும்புகளைத் தட்டி விரட்டு. முட்டைகளைத் தொடாதே!'),
+ watchTrail:row('看小壁虎怎么爬…','Watch the gecko…','Ikut gerak cicak…','பல்லியைக் கவனி…'),
+ retrace:row('沿原路爬 · 1–4','Retrace · 1–4','Ikut laluan · 1–4','பாதையைத் தொடரு · 1–4'),
+ pounce:row('飞蛾进绿区就点壁虎','Tap the gecko on green','Tekan cicak di zon hijau','பச்சையில் பல்லியைத் தட்டு'),
+ defendNest:row('赶走蚂蚁 · 1–9','Chase the ants · 1–9','Halau semut · 1–9','எறும்புகளை விரட்டு · 1–9'),
  penalty:row('哎哟！扣 2 秒','Aiyoo! −2s','Aduh! −2s','ஐயோ! −2s'),
  challengeList:row('换游戏 / 难度','Game / difficulty','Permainan / tahap','விளையாட்டு / கடினம்')
 });
@@ -577,9 +585,9 @@ function taman(m,home){
 const games={
  hunt:{seconds:50,goal:12,points:[[0,.98,9.6],[-3.6,1.05,8],[3.2,1.1,8.6],[0,1.05,11.7]]},
  relay:{seconds:60,goal:7,points:[[2,.05,9.6],[4.81,1.65,9.6],[3.4,3.53,9.6],[0,3.53,9.6],[-3.8,3.53,9.6],[-3.8,.05,9.6],[0,.05,11.9]]},
- roti:{seconds:24,goal:6,mini:true},
- drinks:{seconds:48,goal:4,mini:true},
- mozzie:{seconds:26,goal:10,mini:true},
+ mothHunt:{seconds:24,goal:6,mini:true},
+ wallTrail:{seconds:48,goal:4,mini:true},
+ nestGuard:{seconds:26,goal:10,mini:true},
  oyen:{seconds:45,goal:6,points:[[-2,.08,10],[1,.08,7.3],[3.8,.08,10.4],[0,.08,12],[-3.6,.08,8],[2,.08,9.6]]}
 };
 const pals=[
@@ -1074,15 +1082,15 @@ function rules(mode,tier=settings.tier){
 function paintMini(){
  const a=round,grid=$('#miniGrid'),mode=a.mode;
  grid.className=mode;$('#miniTitle').textContent=tr(mode)+' · '+tr(tiers[a.rule.tier]);
- $('#timing').classList.toggle('hidden',mode!=='roti');
+ $('#timing').classList.toggle('hidden',mode!=='mothHunt');
  $('#miniFeedback').textContent='';
- const drinks=['☕','🥛','🧋','🍵'],names=['Kopi O','Susu','Teh ais','Teh hijau'];
- a.buttons=Array.from({length:mode==='roti'?1:mode==='drinks'?4:9},(_,i)=>{
+ a.buttons=Array.from({length:mode==='mothHunt'?1:mode==='wallTrail'?4:9},(_,i)=>{
   const btn=document.createElement('button');
-  if(mode==='drinks'){
-   btn.textContent=drinks[i];const label=document.createElement('small');label.textContent=(i+1)+' · '+names[i];btn.append(label)
+  if(mode==='mothHunt')btn.textContent='🦎';
+  else {
+   const label=document.createElement('small');label.textContent=String(i+1);btn.append(label)
   }
-  btn.title=mode==='roti'?tr('flipNow'):String(i+1);btn.onclick=()=>miniInput(i);return btn
+  btn.title=mode==='mothHunt'?tr('pounce'):String(i+1);btn.onclick=()=>miniInput(i);return btn
  });
  grid.replaceChildren(...a.buttons);
  a.clock=0;a.cool=0;a.feedback=0;
@@ -1091,38 +1099,46 @@ function paintMini(){
 function nextMini(){
  const a=round,k=a.rule.tier;
  a.clock=0;
- if(a.mode==='roti'){
+ if(a.mode==='mothHunt'){
   a.width=[.41,.29,.19][k];a.center=.29+Math.random()*.42;a.cursor=0;
   $('#sweetSpot').style.width=a.width*100+'%';$('#sweetSpot').style.left=(a.center-a.width/2)*100+'%';
-  $('#needle').style.left='0%';$('#miniPrompt').textContent=tr('flipNow')
- }else if(a.mode==='drinks'){
-  a.order=Array.from({length:2+k+Math.floor(a.count/2)},()=>Math.floor(Math.random()*4));
+  $('#needle').style.left='0%';$('#miniPrompt').textContent=tr('pounce')
+ }else if(a.mode==='wallTrail'){
+  a.order=[Math.floor(Math.random()*4)];
+  // Each step crosses one edge of the 2 × 2 wall.
+  while(a.order.length<2+k+Math.floor(a.count/2)){
+   a.order.push(a.order[a.order.length-1]^(Math.random()<.5?1:2))
+  }
   a.index=0;a.show=true;a.beat=[.88,.7,.55][k];a.lastLit=-1;
   a.buttons.forEach(b=>b.classList.remove('lit'));
-  $('#miniPrompt').textContent=tr('watchOrder')
+  $('#miniPrompt').textContent=tr('watchTrail')
  }else{
-  const prev=a.mosquito;
-  a.mosquito=prev===undefined?Math.floor(Math.random()*9):(prev+1+Math.floor(Math.random()*8))%9;
+  const edges=[0,1,2,3,5,6,7,8].filter(i=>i!==a.ant);
+  a.ant=edges[Math.floor(Math.random()*edges.length)];
   a.buttons.forEach((b,i)=>{
-   b.textContent=i===a.mosquito?'🦟':Math.random()<.22+k*.16?'🦎':'·';
-   const label=document.createElement('small');label.textContent=String(i+1);b.append(label)
+   const token=document.createElement('span');
+   token.textContent=i===4?'🥚':i===a.ant?'🐜':'';
+   if(i===a.ant)a.intruder=token;
+   const label=document.createElement('small');label.textContent=String(i+1);
+   b.replaceChildren(token,label)
   });
-  $('#miniPrompt').textContent=tr('swatNow')
+  $('#miniPrompt').textContent=tr('defendNest')
  }
 }
 function miniInput(i){
  const a=round;
  if(screen!=='play'||!a?.rule.mini||!a.buttons[i]||a.cool>0||a.show)return;
  let hit;
- if(a.mode==='roti')hit=Math.abs(a.cursor-a.center)<=a.width/2;
- if(a.mode==='mozzie')hit=i===a.mosquito;
- if(a.mode==='drinks'){
+ if(a.mode==='mothHunt')hit=Math.abs(a.cursor-a.center)<=a.width/2;
+ if(a.mode==='nestGuard')hit=i===a.ant;
+ if(a.mode==='wallTrail'){
   hit=i===a.order[a.index];
   if(hit){
-   a.index++;a.buttons[i].classList.add('lit');a.flash=.14;
-   if(a.index<a.order.length){$('#miniPrompt').textContent=tr('repeatOrder')+' · '+a.index+'/'+a.order.length;return}
+   a.buttons.forEach(b=>b.classList.remove('lit'));a.index++;a.buttons[i].classList.add('lit');a.flash=.14;
+   if(a.index<a.order.length){$('#miniPrompt').textContent=tr('retrace')+' · '+a.index+'/'+a.order.length;return}
   }
  }
+ if(a.mode==='nestGuard')moveGuard(a,hit?i:4);
  a.feedback=.6;
  if(!hit){
   a.chain=0;a.left-=2;$('#miniFeedback').textContent=tr('penalty');
@@ -1132,24 +1148,32 @@ function miniInput(i){
   $('#miniFeedback').textContent='+'+100*a.chain
  }
  a.cool=.18;nextMini();roundHud();
- if(a.mode==='roti')a.buttons[0].classList.add('lit')
+ if(a.mode==='mothHunt'&&hit)a.buttons[0].classList.add('lit')
+}
+function moveGuard(a,i){
+ a.buttons[4].style.setProperty('--reach',i===4?'translate(-22%,-12%)':'translate('+((i%3-1)*80)+'%,'+((Math.floor(i/3)-1)*80)+'%)')
 }
 function tickMini(dt){
  const a=round;
  a.cool=Math.max(0,a.cool-dt);a.clock+=dt;
  if(a.feedback>0&&(a.feedback-=dt)<=0)$('#miniFeedback').textContent='';
- if(a.mode==='roti'){
+ if(a.mode==='mothHunt'){
   const v=a.clock*a.rule.speed*1.02%2;
   a.cursor=v>1?2-v:v;$('#needle').style.left=a.cursor*100+'%';
   if(!a.cool)a.buttons[0].classList.remove('lit')
- }else if(a.mode==='drinks'){
+ }else if(a.mode==='wallTrail'){
   if(a.show){
    const pos=(a.clock-.35)/a.beat;
    const lit=pos>=0&&pos%1<.73?a.order[Math.floor(pos)]??-1:-1;
    if(a.lastLit!==lit){a.buttons.forEach((b,i)=>b.classList.toggle('lit',i===lit));a.lastLit=lit}
-   if(pos>=a.order.length){a.show=false;$('#miniPrompt').textContent=tr('repeatOrder')+' · 0/'+a.order.length}
+   if(pos>=a.order.length){a.show=false;$('#miniPrompt').textContent=tr('retrace')+' · 0/'+a.order.length}
   }else if(a.flash>0&&(a.flash-=dt)<=0)a.buttons.forEach(b=>b.classList.remove('lit'))
- }else if(a.clock>1.15/a.rule.speed){a.chain=0;nextMini()}
+ }else{
+  if(!a.cool)moveGuard(a,4);
+  const progress=Math.min(1,a.clock*a.rule.speed/1.55);
+  a.intruder.style.transform='translate('+((1-a.ant%3)*progress*70)+'%,'+((1-Math.floor(a.ant/3))*progress*70)+'%)';
+  if(progress>=1)miniInput(4)
+ }
  if(Math.floor(t*10)!==Math.floor((t-dt)*10))roundHud()
 }
 
@@ -1159,7 +1183,7 @@ function arcade(){
   const btn=document.createElement('button');btn.textContent=tr(key);btn.className=i===settings.tier?'picked':'';
   btn.onclick=()=>{settings.tier=i;save();arcade()};return btn
  }));
- $('#events').replaceChildren(...['hunt','relay','oyen','roti','drinks','mozzie'].map((mode,i)=>{
+ $('#events').replaceChildren(...['hunt','relay','oyen','mothHunt','wallTrail','nestGuard'].map((mode,i)=>{
   const btn=document.createElement('button'),name=document.createElement('b'),info=document.createElement('small'),best=document.createElement('span');
   const rule=rules(mode);
   name.textContent='0'+(i+1)+'  '+tr(mode);info.textContent=tr(mode+'Tip').replace(String(games[mode].seconds),String(rule.seconds));
@@ -1457,7 +1481,7 @@ function start(){if(dialogue)closeDialogue(false);active=true;audioStart();setSc
 $('#startBtn').onclick=showLevels;$('#welcomeSettings').onclick=()=>{returnScreen='welcome';setScreen('settings')};$('#pauseSettings').onclick=()=>{returnScreen='pause';setScreen('settings')};$('#settingsClose').onclick=()=>{save();setScreen(returnScreen)};$('#pauseBtn').onclick=()=>setScreen('pause');$('#resumeBtn').onclick=()=>setScreen('play');$('#homeBtn').onclick=()=>{clearRound();active=false;setScreen('welcome')};$('#journalBtn').onclick=()=>{if(dialogue)closeDialogue(false);setScreen('journal')};$('#journalClose').onclick=()=>{setScreen('play');checkEnding()};$('#subtitle').onclick=()=>{if(t-dialogue?.opened>.45)closeDialogue(true)};$('#nextDay').onclick=nextLevel;$('#keepPlaying').onclick=()=>setScreen('play');$('#resetBtn').onclick=()=>{if(confirm(tr('storageReset'))){state.caught=0;state.finds=[];state.clues=[];state.solved=false;endingShown=false;tail=true;save();updateHud();if(active){respawn(tr('tutorial'));setScreen('play')}else setScreen('welcome')}};
 for(let [id,key,event] of [['uiLanguage','ui','change'],['subLanguage','sub','change'],['dualSubs','dual','change'],['voiceEnabled','voice','change'],['soundEnabled','sound','change'],['quality','quality','change'],['sensitivity','sensitivity','input']])$('#'+id).addEventListener(event,e=>{settings[key]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?Number(e.target.value):e.target.value;if(key==='voice'&&!settings.voice)stopVoice();updateAudio();updateText();save()});
 function action(key){if(key==='escape'){if(screen==='result'){arcade();return}if(screen==='arcade'){setScreen('welcome');return}if(screen==='levels'){setScreen('welcome');return}if(dialogue){closeDialogue(false);return}if(screen==='play')setScreen('pause');else if(screen==='pause')setScreen('play');else if(screen==='journal'){setScreen('play');checkEnding()}else if(screen==='street')setScreen('play');else if(screen==='settings')setScreen(returnScreen);return}if(screen!=='play')return;if(round?.rule.mini){
-  if(key===' '&&round.mode==='roti')miniInput(0);
+  if(key===' '&&round.mode==='mothHunt')miniInput(0);
   else if(/^[1-9]$/.test(key))miniInput(Number(key)-1);
   return
  }if(round&&['m','j','t','e'].includes(key))return;if(key==='m')street();else if(key==='r'){yaw=0;pitch=.12;zoom=1.85}else if(key==='f')climbKey();else if(key==='e')interact();else if(key===' ')catchBug();else if(key==='q')chirp();else if(key==='c'){first=!first;updateHud()}else if(key==='t')dropTail();else if(key==='j'){if(dialogue)closeDialogue(false);setScreen('journal')}}
