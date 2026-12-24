@@ -4,7 +4,9 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 let buffers=0;
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>({}),createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),bufferData:(_,data)=>{assert.ok([...data].every(Number.isFinite));buffers++}}, {get:(t,k)=>k in t?t[k]:k.toUpperCase()===k?1:()=>{}});
-class Element{constructor(){this.children=[];this.style={setProperty(k,v){this[k]=v}};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.clientWidth=1280;this.clientHeight=720;this.width=1280;this.height=720;this.textContent='';this.value='';this.type=''}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}addEventListener(){}getContext(type){return type==='2d'?new Proxy({},{get:()=>()=>{}}):gl}}
+class Element{constructor(){this.children=[];this.style={setProperty(k,v){this[k]=v}};this.classList={add(){},remove(){},toggle(){}};this.dataset={};this.clientWidth=1280;this.clientHeight=720;this.width=1280;this.height=720;this.textContent='';this.value='';this.type=''}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}setPointerCapture(){}getBoundingClientRect(){return {left:0,top:0,width:120,height:120}}
+addEventListener(name,fn){(this.handlers??={})[name]=fn}
+getContext(type){return type==='2d'?new Proxy({},{get:()=>()=>{}}):gl}}
 const elements=new Map();const document={documentElement:{},querySelector(s){if(!elements.has(s))elements.set(s,new Element());return elements.get(s)},querySelectorAll(){return[]},createElement(){return new Element()},createTextNode(text){return text},addEventListener(){}};
 const store=new Map();let playing;
 class FakeAudio{constructor(src){this.src=src;playing=this}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}}
@@ -262,6 +264,29 @@ console.log('PASS: seven challenges across three difficulty tiers, penalties, me
 
 const crew=[...g.get().state.pals];
 g.enterLevel(3);assert.equal(g.progress().percent,0);assert.deepEqual([...g.get().state.pals],crew);assert.equal(g.get().state.collection.length,6);
+context.window.matchMedia=()=>({matches:true});
+g.beginRound('duo');
+const finger=(selector,name,id,x,y)=>elements.get(selector).handlers[name]({pointerId:id,clientX:x,clientY:y,pointerType:'touch',preventDefault(){}});
+const padEvent=(name,x,y)=>finger('#movePad',name,7,x,y);
+const distanceFrom=origin=>Math.hypot(...g.get().p.map((v,i)=>v-origin[i]));
+const spawn=g.get().p.slice();
+padEvent('pointerdown',61,60);g.tick(.1);assert.equal(distanceFrom(spawn),0);
+padEvent('pointermove',60,44);g.tick(.1);assert.ok(distanceFrom(spawn)>.06&&distanceFrom(spawn)<.14);
+const slowEnd=g.get().p.slice();
+padEvent('pointermove',105,15);g.tick(.1);
+assert.ok(Math.abs(distanceFrom(slowEnd)-.21)<.001);
+finger('#world','pointerdown',8,180,150);
+finger('#world','pointermove',8,215,155);
+assert.ok(g.get().yaw>0);
+finger('#movePad','pointerup',8,0,0);
+const moving=g.get().p.slice();g.tick(.1);assert.ok(distanceFrom(moving)>.2);
+padEvent('pointercancel',0,0);const stop=g.get().p.slice();g.tick(.1);assert.equal(distanceFrom(stop),0);
+elements.get('#centerView').onclick();assert.equal(g.get().yaw,0);
+padEvent('pointerdown',60,12);g.action('escape');g.action('escape');g.tick(.1);assert.equal(distanceFrom(stop),0);
+g.tick(1.1);assert.equal(g.get().round.phase,'warn');
+finger('#touchChirp','pointerdown',9,0,0);assert.equal(g.get().round.phase,'pounce');
+g.clearRound();delete context.window.matchMedia;
+console.log('PASS: simulated dual-touch, dead zone, analog speed, cancellation, pause, recenter and chirp');
 let legacy={state:{night:4,edition:2,collection:[0,1],pals:['Kaya'],clues:['mei'],caught:2}};
 const legacyContext=vm.createContext({...context,localStorage:{getItem:()=>JSON.stringify(legacy),setItem(){}}});
 vm.runInContext(source+'\nglobalThis.migrated=state;',legacyContext);

@@ -125,6 +125,7 @@ Object.assign(UI,{
  arcade:row('车棚挑战','Porch challenges','Cabaran anjung','வாசல் சவால்கள்'),
  hunt:row('雨夜自助餐','Kelkatu buffet','Bufet kelkatu','ஈசல் விருந்து'),
  relay:row('飞檐走壁','Ceiling sprint','Pecut siling','கூரைப் பந்தயம்'),
+ centerView:row('回正','Center','Tengah','மையம்'),
  duo:row('Oyen 双猫夹击','Oyen & the ambush','Oyen dan Si Kelabu','ஓயனும் சாம்பல் பூனையும்'),
  duoTip:row('40 秒抢 9 条江鱼仔。红圈追你，紫色双圈拦路。按 Q 只能引开一只，最后 3 条会加速！','9 fish in 40s. Red targets you, purple rings cut you off. Q distracts one cat. Both speed up for the last 3!','9 ikan dalam 40s. Merah kejar, ungu sekat jalan. Q alih perhatian seekor. Kedua-duanya makin laju untuk 3 ikan terakhir!','40 விநாடிகளில் 9 மீன்கள். சிவப்பு உன்னைத் துரத்தும், ஊதா வழிமறிக்கும். Q ஒரு பூனையைத் திசைதிருப்பும். கடைசி 3 மீன்களுக்கு வேகம் கூடும்!'),
  ambush:row('灰猫拦路','Ambush','Jalan disekat','வழிமறிப்பு'),
