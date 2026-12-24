@@ -144,3 +144,20 @@ Object.assign(UI,{
  upRun:row('往上爬','Climb up','Panjat','மேலே ஏறு'),
  downRun:row('落地','Drop down','Turun','கீழே இறங்கு')
 });
+Object.assign(UI,{
+ easyGame:row('轻松','Easy','Santai','எளிது'),
+ normalGame:row('普通','Normal','Biasa','சாதாரணம்'),
+ hardGame:row('困难','Hard','Sukar','கடினம்'),
+ roti:row('飞饼翻翻乐','Roti flip','Tebar roti','ரோட்டி வீச்சு'),
+ rotiTip:row('指针进绿区时点飞饼或按空格，翻好 6 张。','Tap the roti or press Space in the green zone. Flip 6.','Tekan roti atau Space dalam zon hijau. Siapkan 6 roti.','பச்சையில் ரோட்டி அல்லது Space அழுத்து. 6 ரோட்டிகள்.'),
+ drinks:row('嘛嘛档记单王','Mamak orders','Pesanan mamak','மாமாக் ஆர்டர்'),
+ drinksTip:row('记住闪亮的饮料顺序，再照顺序点。完成 4 单。','Watch the drinks light up. Repeat in order for 4 orders.','Ingat urutan minuman yang menyala. Ulang untuk 4 pesanan.','ஒளிரும் பான வரிசையை நினைவில் வைத்து 4 முறை செய்.'),
+ mozzie:row('蚊子大扫荡','Mosquito patrol','Buru nyamuk','கொசு வேட்டை'),
+ mozzieTip:row('点掉 10 只蚊子，别拍到 cicak 伙伴！','Tap 10 mosquitoes. Spare the geckos!','Tepuk 10 nyamuk. Jangan kena cicak!','10 கொசுக்களைத் தட்டு. பல்லிகளைத் தவிர்!'),
+ watchOrder:row('看清顺序…','Watch the order…','Ingat urutan…','வரிசையைக் கவனி…'),
+ repeatOrder:row('轮到你了','Your turn','Giliran anda','உன் முறை'),
+ flipNow:row('绿区翻饼 · 空格 / 点按','Flip on green · Space / Tap','Hijau · Space / Tekan','பச்சை · Space / தட்டு'),
+ swatNow:row('抓蚊子，放过壁虎','Mosquitoes only','Nyamuk sahaja','கொசு மட்டும்'),
+ penalty:row('哎哟！扣 2 秒','Aiyoo! −2s','Aduh! −2s','ஐயோ! −2s'),
+ challengeList:row('换游戏 / 难度','Game / difficulty','Permainan / tahap','விளையாட்டு / கடினம்')
+});

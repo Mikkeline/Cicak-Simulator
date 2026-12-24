@@ -134,12 +134,15 @@ for(let id=0;id<3;id++){
  const near=group[0].p.slice();g.roam(group,.04,near,g.blocked,[],random);
  assert.deepEqual([...group[0].p],[...near])
 }
+// Isolate recruitment from overlapping investigation targets.
+const pendingFinds=g.get().state.finds;
+g.get().state.finds=[0,1,2];
 for(const b of g.pals){
  if(g.get().state.pals.includes(b.name))continue;
  g.visit(b.home);g.position(b.p.slice(),b.n.slice());
  assert.equal(g.targets()?.buddy?.name,b.name);g.interact()
 }
-assert.equal(g.get().state.pals.length,15);assert.equal(g.followers().length,4);
+g.get().state.finds=pendingFinds;assert.equal(g.get().state.pals.length,15);assert.equal(g.followers().length,4);
 g.visit(0);g.hold('w');for(let i=0;i<208;i++)g.tick(.02);g.release();g.render();
 assert.ok(g.get().trail.length>=49);
 g.get().state.caught=0;g.get().state.solved=false;
@@ -212,6 +215,36 @@ for(let index=0;index<6;index++){
 }
 g.next();assert.equal(g.get().screen,'levels');
 console.log('PASS: 18 evidence interactions, 50/50 scoring, switching levels, all six endings without bug quota');
+const oldRecords={...g.get().state.records};
+for(const tier of [0,1,2]){
+ g.arcade();elements.get('#difficulty').children[tier].onclick();
+ for(const mode of ['hunt','relay','oyen','roti','drinks','mozzie']){
+  g.beginRound(mode);const a=g.get().round;
+  assert.equal(a.rule.tier,tier);
+  assert.equal(a.rule.key,tier===1?mode:mode+'-'+tier);
+  if(!a.rule.mini){g.tick(a.left+1);assert.equal(g.get().screen,'result');continue}
+  g.action('escape');assert.equal(g.get().screen,'pause');g.action('escape');
+  if(mode==='roti'){const old=a.left;g.action(' ');assert.equal(a.left,old-2)}
+  if(mode==='mozzie'){const old=a.left;a.buttons[(a.mosquito+1)%9].onclick();assert.equal(a.left,old-2)}
+  for(let j=0;j<a.rule.goal;j++){
+   if(mode==='roti'){
+    for(let f=0;f<120&&(a.cool>0||Math.abs(a.cursor-a.center)>a.width/2);f++)g.tick(.02);
+    g.action(' ')
+   }else if(mode==='drinks'){
+    assert.ok(a.show);a.buttons[a.order[0]].onclick();assert.equal(a.index,0);
+    g.tick(.4+a.beat*a.order.length);
+    for(const i of a.order.slice())g.action(String(i+1))
+   }else{g.tick(.22);a.buttons[a.mosquito].onclick()}
+   assert.equal(a.count,j+1)
+  }
+  assert.equal(g.get().screen,'result');assert.ok(g.get().state.records[a.rule.key]>0);
+  elements.get('#retry').onclick();assert.equal(g.get().round.rule.tier,tier);assert.equal(g.get().round.count,0)
+ }
+}
+g.arcade();elements.get('#difficulty').children[1].onclick();
+assert.ok(g.get().state.records.hunt>=oldRecords.hunt);
+console.log('PASS: six challenges across three difficulty tiers, penalties, memory input lock, retry and records');
+
 const crew=[...g.get().state.pals];
 g.enterLevel(3);assert.equal(g.progress().percent,0);assert.deepEqual([...g.get().state.pals],crew);assert.equal(g.get().state.collection.length,6);
 let legacy={state:{night:4,edition:2,collection:[0,1],pals:['Kaya'],clues:['mei'],caught:2}};
@@ -227,7 +260,7 @@ const bundle=standalone.match(/<script>([\s\S]*?)<\/script>/)[1];
 const offline=vm.createContext({...context,localStorage:{getItem(){return null},setItem(){}}});
 vm.runInContext(bundle,offline);
 elements.get('#arcadeBtn').onclick();
-assert.equal(elements.get('#events').children.length,3);
+assert.equal(elements.get('#events').children.length,6);
 elements.get('#events').children[0].onclick();
 assert.ok(elements.get('#raceTime').textContent.includes('50'));
 console.log('PASS: offline HTML boot and challenge menu in mock browser');

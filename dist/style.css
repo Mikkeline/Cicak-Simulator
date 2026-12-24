@@ -65,3 +65,32 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 .proof.found{color:#bceabe;border-color:#98d3ae}
 .proof small{display:block;color:#e4e3d9;font-size:13px}
 @media(max-width:560px){#levelGrid{grid-template-columns:1fr;gap:7px}.caseCard{min-height:74px;padding:10px 12px}.caseCard small{margin-top:4px}#lead{font-size:11px}}
+#arcade .modal{width:720px}
+#difficulty{display:flex;gap:6px;background:#102921;padding:5px;border-radius:12px;margin-bottom:12px}
+#difficulty button{flex:1;background:transparent;color:#d3e3d2;padding:10px 5px;border-radius:8px}
+#difficulty .picked{background:#ffcf85;color:#1a3026;font-weight:700}
+#events{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#events button{margin:0;min-height:116px}
+#events span{float:none;display:block;color:#a1d8bf;margin-bottom:6px}
+#mini{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#2b5449,#10251e);overflow:auto;padding:110px 12px 15px}
+.miniPanel{width:min(450px,93vw);text-align:center;border-radius:20px;padding:22px;background:#13382f;border:1px solid #a5c8b640;box-shadow:0 18px 42px #00180842}
+#miniPrompt{font-size:clamp(15px,3vw,21px);margin:12px 0 20px;color:#ffe6b1}
+#miniGrid{display:grid;gap:9px;grid-template-columns:repeat(3,1fr)}
+#miniGrid button{color:#e7efda;background:#255244;border:2px solid #ffffff22;border-radius:14px;height:clamp(48px,12vh,100px);font-size:clamp(26px,5vh,46px);touch-action:manipulation}
+#miniGrid small{display:block;font-size:12px;color:inherit}
+#miniGrid button.lit,#miniGrid button:active{color:#21382c;background:#ffda89;border-color:#fff3ba}
+#miniGrid.drinks{grid-template-columns:1fr 1fr}
+#miniGrid.roti{grid-template-columns:1fr}
+#miniGrid.roti button{margin:auto;width:min(40vw,28vh,192px);height:auto;aspect-ratio:1;border:9px solid #515047;border-radius:50%;box-shadow:0 0 0 5px #152620;background:repeating-radial-gradient(ellipse at 45% 52%,#e6a54d 0,#fcd481 6px,#f3bc64 10px,#bf682d 13px,#ffdb96 15px)}
+#miniGrid.roti button.lit{transform:rotate(20deg) scale(.9)}
+#timing{height:18px;margin:25px 4px 8px;background:#984c32;position:relative;border-radius:6px}
+#sweetSpot{position:absolute;height:100%;background:#86db89}
+#needle{position:absolute;width:5px;top:-6px;height:30px;background:#fff9dc;box-shadow:0 0 4px #17271a;border-radius:4px;transform:translateX(-50%)}
+#miniFeedback{height:22px;color:#ffdb93;margin-top:12px}
+#hud.tableGame #touchControls,#hud.tableGame #toast,#hud.tableGame footer,#hud.tableGame #raceNav{display:none}
+#hud.tableGame #raceHud{top:24px}
+@media(max-width:620px){#events{grid-template-columns:1fr}#events button{min-height:0}}
+@media(max-height:520px){#mini{padding-top:54px}.miniPanel{padding:9px}#miniPrompt{margin:6px 0}#hud.tableGame #raceHud{top:4px}#miniGrid button{height:clamp(40px,15vh,70px)}#miniFeedback{margin-top:5px}}
+#miniGrid.mozzie button{position:relative}
+#miniGrid.mozzie small{position:absolute;top:4px;left:6px;color:#c1d3bc}
+#hud.tableGame .brand{visibility:hidden}

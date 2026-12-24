@@ -70,11 +70,45 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
 .proof.found{color:#bceabe;border-color:#98d3ae}
 .proof small{display:block;color:#e4e3d9;font-size:13px}
 @media(max-width:560px){#levelGrid{grid-template-columns:1fr;gap:7px}.caseCard{min-height:74px;padding:10px 12px}.caseCard small{margin-top:4px}#lead{font-size:11px}}
+#arcade .modal{width:720px}
+#difficulty{display:flex;gap:6px;background:#102921;padding:5px;border-radius:12px;margin-bottom:12px}
+#difficulty button{flex:1;background:transparent;color:#d3e3d2;padding:10px 5px;border-radius:8px}
+#difficulty .picked{background:#ffcf85;color:#1a3026;font-weight:700}
+#events{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#events button{margin:0;min-height:116px}
+#events span{float:none;display:block;color:#a1d8bf;margin-bottom:6px}
+#mini{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#2b5449,#10251e);overflow:auto;padding:110px 12px 15px}
+.miniPanel{width:min(450px,93vw);text-align:center;border-radius:20px;padding:22px;background:#13382f;border:1px solid #a5c8b640;box-shadow:0 18px 42px #00180842}
+#miniPrompt{font-size:clamp(15px,3vw,21px);margin:12px 0 20px;color:#ffe6b1}
+#miniGrid{display:grid;gap:9px;grid-template-columns:repeat(3,1fr)}
+#miniGrid button{color:#e7efda;background:#255244;border:2px solid #ffffff22;border-radius:14px;height:clamp(48px,12vh,100px);font-size:clamp(26px,5vh,46px);touch-action:manipulation}
+#miniGrid small{display:block;font-size:12px;color:inherit}
+#miniGrid button.lit,#miniGrid button:active{color:#21382c;background:#ffda89;border-color:#fff3ba}
+#miniGrid.drinks{grid-template-columns:1fr 1fr}
+#miniGrid.roti{grid-template-columns:1fr}
+#miniGrid.roti button{margin:auto;width:min(40vw,28vh,192px);height:auto;aspect-ratio:1;border:9px solid #515047;border-radius:50%;box-shadow:0 0 0 5px #152620;background:repeating-radial-gradient(ellipse at 45% 52%,#e6a54d 0,#fcd481 6px,#f3bc64 10px,#bf682d 13px,#ffdb96 15px)}
+#miniGrid.roti button.lit{transform:rotate(20deg) scale(.9)}
+#timing{height:18px;margin:25px 4px 8px;background:#984c32;position:relative;border-radius:6px}
+#sweetSpot{position:absolute;height:100%;background:#86db89}
+#needle{position:absolute;width:5px;top:-6px;height:30px;background:#fff9dc;box-shadow:0 0 4px #17271a;border-radius:4px;transform:translateX(-50%)}
+#miniFeedback{height:22px;color:#ffdb93;margin-top:12px}
+#hud.tableGame #touchControls,#hud.tableGame #toast,#hud.tableGame footer,#hud.tableGame #raceNav{display:none}
+#hud.tableGame #raceHud{top:24px}
+@media(max-width:620px){#events{grid-template-columns:1fr}#events button{min-height:0}}
+@media(max-height:520px){#mini{padding-top:54px}.miniPanel{padding:9px}#miniPrompt{margin:6px 0}#hud.tableGame #raceHud{top:4px}#miniGrid button{height:clamp(40px,15vh,70px)}#miniFeedback{margin-top:5px}}
+#miniGrid.mozzie button{position:relative}
+#miniGrid.mozzie small{position:absolute;top:4px;left:6px;color:#c1d3bc}
+#hud.tableGame .brand{visibility:hidden}
 </style>
 </head>
 <body>
 <canvas id="world" aria-label="3D gecko game"></canvas>
 <div id="boot">正在打开这间排屋… / Opening the house…</div>
+<section id="mini" class="hidden">
+ <div class="miniPanel"><div class="eyebrow" id="miniTitle"></div><h2 id="miniPrompt"></h2>
+ <div id="miniGrid"></div><div id="timing"><div id="sweetSpot"></div><i id="needle"></i></div>
+ <div id="miniFeedback"></div></div>
+</section>
 <main id="hud" class="hidden">
  <div id="raceHud" class="glass hidden"><b id="raceTime"></b><span id="raceProgress"></span><small id="raceNav"></small></div><header><div class="brand"><span class="gecko-mark">✣</span><div>CICAK STORIES<small data-i="tagline">屋檐下，都有秘密。</small></div></div><button id="streetBtn" class="glass"></button><div class="weather"><span class="rain-icon">☂</span><div><b id="clock">19:42</b><small id="weatherText"></small></div><button id="pauseBtn" aria-label="Menu">☰</button></div></header>
  <section class="mission glass"><div class="eyebrow" id="dayLabel"></div><h2 id="missionTitle"></h2><div id="tasks"></div><div id="lead"></div><div id="crewCount"></div><button class="text-button" id="journalBtn" data-i="journal">八卦手帐 · J</button></section>
@@ -87,15 +121,15 @@ summary{cursor:pointer;color:var(--mint);padding:10px 0}
  <footer><div class="key-guide"><span><kbd>W A S D</kbd> <span data-i="move">移动</span></span><span><kbd>F</kbd> <span data-i="climb"></span></span><span><kbd>拖动</kbd> <span data-i="look">看四周</span></span><span><kbd>E</kbd> <span data-i="interact">互动</span></span><span><kbd>空格</kbd> <span data-i="catch">抓虫</span></span><span><kbd>C</kbd> <span data-i="camera">视角</span></span><span><kbd>Q</kbd> <span data-i="chirp">叫声</span></span><span><kbd>T</kbd> <span data-i="tail">断尾</span></span></div><span id="fps"></span></footer>
  <div id="touchControls"><div class="dpad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="touch-actions"><button id="touchClimb" data-i="climb"></button><button id="touchCatch" data-i="catch">抓虫</button><button id="touchInteract" data-i="interact">互动</button><button id="touchCamera">1 / 3</button><button id="touchChirp" data-i="chirp">啧啧</button></div></div>
 </main>
-<section id="arcade" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · ARCADE</div><h2 data-i="arcade"></h2><div id="events"></div><button class="secondary" id="arcadeBack" data-i="home"></button></div></section>
-<section id="result" class="screen hidden"><div class="modal compact"><div class="eyebrow" id="roundName"></div><h2 id="verdict"></h2><div id="roundScore"></div><button class="primary" id="retry" data-i="again"></button><button class="secondary" id="moreGames" data-i="arcade"></button></div></section>
+<section id="arcade" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · ARCADE</div><h2 data-i="arcade"></h2><div id="difficulty"></div><div id="events"></div><button class="secondary" id="arcadeBack" data-i="home"></button></div></section>
+<section id="result" class="screen hidden"><div class="modal compact"><div class="eyebrow" id="roundName"></div><h2 id="verdict"></h2><div id="roundScore"></div><button class="primary" id="retry" data-i="again"></button><button class="secondary" id="moreGames" data-i="challengeList"></button></div></section>
 <section id="levels" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · 01 — 06</div><h2 data-i="start"></h2><p class="fine" data-i="introHelp"></p><div id="levelGrid"></div><button id="levelBack" class="secondary" data-i="home"></button></div></section>
 <section id="welcome" class="screen">
  <div class="welcome-shade"></div><div class="intro"><div class="eyebrow">A LITTLE MALAYSIAN GECKO ADVENTURE</div><h1>壁虎日常<span>Cicak Stories</span></h1><p class="intro-line" data-i="intro">雨停了。灯亮了。<br>晚餐和八卦，都上桌了。</p><div class="intro-details"><span data-i="setting">马来西亚 · 排屋 · 雨后傍晚</span><span class="pill" data-i="prototype">可玩原型 · 轻量 3D</span></div><button class="primary" id="startBtn" data-i="start">选择关卡</button><button class="secondary" id="arcadeBtn" data-i="arcade"></button><button class="secondary" id="welcomeSettings" data-i="settings">语言与设置</button><p class="fine" data-i="introHelp">沿墙爬上天花板，抓水蚂蚁，听完故事再下结论。</p><span class="edition">EP. 01 · 38 ICED MILOS</span></div>
 </section>
 <section id="street" class="screen hidden"><div class="modal"><div class="eyebrow">JALAN MELUR · M</div><h2 data-i="visit"></h2><p class="fine" data-i="streetHelp"></p><div id="houses"></div><button class="secondary" id="streetClose" data-i="back"></button></div></section>
 <section id="settings"  class="screen hidden"><div class="modal"><div class="eyebrow">MAKE YOURSELF AT HOME</div><h2 data-i="settings">语言与设置</h2><label><span data-i="uiLang">界面语言</span><select id="uiLanguage"><option value="zh">简体中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="ta">தமிழ்</option></select></label><label><span data-i="subLang">字幕语言</span><select id="subLanguage"><option value="zh">简体中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="ta">தமிழ்</option></select></label><label><span data-i="dual">同时显示原文</span><input id="dualSubs" type="checkbox" checked></label><label><span data-i="voice">人物语音（设备语音）</span><input id="voiceEnabled" type="checkbox" checked></label><details><summary data-i="castLabel"></summary><div id="cast"></div></details><p class="fine" id="voiceNote"></p><label class="secondary"><span data-i="voiceFiles"></span><input type="file" hidden multiple accept=".wav,.mp3,.m4a,.ogg" id="voiceFiles"></label><p class="fine">mei-5.mp3 · aina-6.mp3 · ravi-7.mp3</p><div id="voiceCount" class="fine" role="status"></div><label><span data-i="sound">雨声与环境声</span><input id="soundEnabled" type="checkbox" checked></label><label><span data-i="quality">画质</span><select id="quality"><option value="low" data-i="low">流畅优先</option><option value="normal" data-i="normal">标准</option></select></label><label><span data-i="sensitivity">镜头灵敏度</span><input type="range" id="sensitivity" min="0.3" max="1.5" value="0.7" step="0.1"></label><button class="primary" id="settingsClose" data-i="done">完成</button><button class="text-button" id="resetBtn" data-i="reset">重玩本关</button></div></section>
-<section id="pause" class="screen hidden"><div class="modal compact"><div class="eyebrow">TAKE A LITTLE BREATHER</div><h2 data-i="paused">躲一会儿。</h2><button class="primary" id="resumeBtn" data-i="resume">继续探索</button><button class="secondary" id="pauseSettings" data-i="settings">语言与设置</button><button class="secondary" id="homeBtn" data-i="home">返回首页</button><p class="fine" data-i="saved">进度会自动保存在这个浏览器。</p></div></section>
+<section id="pause" class="screen hidden"><div class="modal compact"><div class="eyebrow">TAKE A LITTLE BREATHER</div><h2 data-i="paused">躲一会儿。</h2><button class="primary" id="resumeBtn" data-i="resume">继续探索</button><button class="secondary hidden" id="pauseGames" data-i="challengeList"></button><button class="secondary" id="pauseSettings" data-i="settings">语言与设置</button><button class="secondary" id="homeBtn" data-i="home">返回首页</button><p class="fine" data-i="saved">进度会自动保存在这个浏览器。</p></div></section>
 <section id="journal" class="screen hidden"><div class="modal journal"><div class="eyebrow">LITTLE EARS, BIG SECRETS</div><h2 data-i="journalTitle">壁虎的八卦手帐</h2><div id="evidenceList"></div><div id="roster"></div><div id="clueList"></div><div id="deduction"></div><div id="chatArchive"></div><button class="primary" id="journalClose" data-i="back">回到屋檐下</button></div></section>
 <section id="ending" class="screen hidden"><div class="modal"><div class="eyebrow">TAMAN CICAK · 100%</div><h2 data-i="endingTitle">破案了！</h2><p id="endingText"></p><button class="primary" id="nextDay" data-i="nextNight">下一关</button><button class="secondary" id="chooseBtn" data-i="start"></button><button class="secondary" id="keepPlaying" data-i="freeRoam">继续自由探索</button></div></section>
 <script>
@@ -296,6 +330,23 @@ Object.assign(UI,{
  crewTip:row('青点是可招募的伙伴，靠近按 E。最近加入的伙伴会跟随，其余留在家里活动。','Press E near teal dots to recruit. Recent recruits follow. The rest roam at home.','Tekan E dekat titik hijau biru. Kawan baharu ikut, yang lain berkeliaran di rumah.','பச்சைப் புள்ளி அருகில் E அழுத்து. புதிய நண்பர்கள் பின்தொடர்வர். மற்றவர்கள் வீட்டில் உலாவுவர்.'),
  upRun:row('往上爬','Climb up','Panjat','மேலே ஏறு'),
  downRun:row('落地','Drop down','Turun','கீழே இறங்கு')
+});
+Object.assign(UI,{
+ easyGame:row('轻松','Easy','Santai','எளிது'),
+ normalGame:row('普通','Normal','Biasa','சாதாரணம்'),
+ hardGame:row('困难','Hard','Sukar','கடினம்'),
+ roti:row('飞饼翻翻乐','Roti flip','Tebar roti','ரோட்டி வீச்சு'),
+ rotiTip:row('指针进绿区时点飞饼或按空格，翻好 6 张。','Tap the roti or press Space in the green zone. Flip 6.','Tekan roti atau Space dalam zon hijau. Siapkan 6 roti.','பச்சையில் ரோட்டி அல்லது Space அழுத்து. 6 ரோட்டிகள்.'),
+ drinks:row('嘛嘛档记单王','Mamak orders','Pesanan mamak','மாமாக் ஆர்டர்'),
+ drinksTip:row('记住闪亮的饮料顺序，再照顺序点。完成 4 单。','Watch the drinks light up. Repeat in order for 4 orders.','Ingat urutan minuman yang menyala. Ulang untuk 4 pesanan.','ஒளிரும் பான வரிசையை நினைவில் வைத்து 4 முறை செய்.'),
+ mozzie:row('蚊子大扫荡','Mosquito patrol','Buru nyamuk','கொசு வேட்டை'),
+ mozzieTip:row('点掉 10 只蚊子，别拍到 cicak 伙伴！','Tap 10 mosquitoes. Spare the geckos!','Tepuk 10 nyamuk. Jangan kena cicak!','10 கொசுக்களைத் தட்டு. பல்லிகளைத் தவிர்!'),
+ watchOrder:row('看清顺序…','Watch the order…','Ingat urutan…','வரிசையைக் கவனி…'),
+ repeatOrder:row('轮到你了','Your turn','Giliran anda','உன் முறை'),
+ flipNow:row('绿区翻饼 · 空格 / 点按','Flip on green · Space / Tap','Hijau · Space / Tekan','பச்சை · Space / தட்டு'),
+ swatNow:row('抓蚊子，放过壁虎','Mosquitoes only','Nyamuk sahaja','கொசு மட்டும்'),
+ penalty:row('哎哟！扣 2 秒','Aiyoo! −2s','Aduh! −2s','ஐயோ! −2s'),
+ challengeList:row('换游戏 / 难度','Game / difficulty','Permainan / tahap','விளையாட்டு / கடினம்')
 });
 
 
@@ -526,6 +577,9 @@ function taman(m,home){
 const games={
  hunt:{seconds:50,goal:12,points:[[0,.98,9.6],[-3.6,1.05,8],[3.2,1.1,8.6],[0,1.05,11.7]]},
  relay:{seconds:60,goal:7,points:[[2,.05,9.6],[4.81,1.65,9.6],[3.4,3.53,9.6],[0,3.53,9.6],[-3.8,3.53,9.6],[-3.8,.05,9.6],[0,.05,11.9]]},
+ roti:{seconds:24,goal:6,mini:true},
+ drinks:{seconds:48,goal:4,mini:true},
+ mozzie:{seconds:26,goal:10,mini:true},
  oyen:{seconds:45,goal:6,points:[[-2,.08,10],[1,.08,7.3],[3.8,.08,10.4],[0,.08,12],[-3.6,.08,8],[2,.08,9.6]]}
 };
 const pals=[
@@ -1002,6 +1056,7 @@ function drawCrew(m,time){
 function clearRound(){
  if(!round)return;
  round=null;trail=[];insectPos=[];tongue=null;
+ $('#mini').classList.add('hidden');$('#pauseGames').classList.add('hidden');$('#hud').classList.remove('tableGame');
  $('#touchCatch').classList.remove('hidden');$('#touchChirp').classList.remove('hidden');
  ({p,n,heading,partition,floorF,ceilF,yaw,pitch,zoom,first,danger}=previousPlay);
  previousPlay=null;loadHome();dividers=obstacles.filter(o=>o.h>3);
@@ -1009,23 +1064,120 @@ function clearRound(){
  $('#hud').classList.remove('racing');$('#raceHud').classList.add('hidden');
  $('#resetBtn').classList.remove('hidden');$('#toast').classList.remove('visible');updateHud()
 }
+const tiers=['easyGame','normalGame','hardGame'];
+if(![0,1,2].includes(settings.tier))settings.tier=1;
+function rules(mode,tier=settings.tier){
+ const base=games[mode];
+ return {...base,tier,seconds:Math.round(base.seconds*[1.4,1,.75][tier]),key:tier===1?mode:mode+'-'+tier,
+  radius:[1.1,.88,.68][tier],reach:[2.15,1.85,1.48][tier],speed:[.74,1,1.32][tier]}
+}
+function paintMini(){
+ const a=round,grid=$('#miniGrid'),mode=a.mode;
+ grid.className=mode;$('#miniTitle').textContent=tr(mode)+' · '+tr(tiers[a.rule.tier]);
+ $('#timing').classList.toggle('hidden',mode!=='roti');
+ $('#miniFeedback').textContent='';
+ const drinks=['☕','🥛','🧋','🍵'],names=['Kopi O','Susu','Teh ais','Teh hijau'];
+ a.buttons=Array.from({length:mode==='roti'?1:mode==='drinks'?4:9},(_,i)=>{
+  const btn=document.createElement('button');
+  if(mode==='drinks'){
+   btn.textContent=drinks[i];const label=document.createElement('small');label.textContent=(i+1)+' · '+names[i];btn.append(label)
+  }
+  btn.title=mode==='roti'?tr('flipNow'):String(i+1);btn.onclick=()=>miniInput(i);return btn
+ });
+ grid.replaceChildren(...a.buttons);
+ a.clock=0;a.cool=0;a.feedback=0;
+ nextMini()
+}
+function nextMini(){
+ const a=round,k=a.rule.tier;
+ a.clock=0;
+ if(a.mode==='roti'){
+  a.width=[.41,.29,.19][k];a.center=.29+Math.random()*.42;a.cursor=0;
+  $('#sweetSpot').style.width=a.width*100+'%';$('#sweetSpot').style.left=(a.center-a.width/2)*100+'%';
+  $('#needle').style.left='0%';$('#miniPrompt').textContent=tr('flipNow')
+ }else if(a.mode==='drinks'){
+  a.order=Array.from({length:2+k+Math.floor(a.count/2)},()=>Math.floor(Math.random()*4));
+  a.index=0;a.show=true;a.beat=[.88,.7,.55][k];a.lastLit=-1;
+  a.buttons.forEach(b=>b.classList.remove('lit'));
+  $('#miniPrompt').textContent=tr('watchOrder')
+ }else{
+  const prev=a.mosquito;
+  a.mosquito=prev===undefined?Math.floor(Math.random()*9):(prev+1+Math.floor(Math.random()*8))%9;
+  a.buttons.forEach((b,i)=>{
+   b.textContent=i===a.mosquito?'🦟':Math.random()<.22+k*.16?'🦎':'·';
+   const label=document.createElement('small');label.textContent=String(i+1);b.append(label)
+  });
+  $('#miniPrompt').textContent=tr('swatNow')
+ }
+}
+function miniInput(i){
+ const a=round;
+ if(screen!=='play'||!a?.rule.mini||!a.buttons[i]||a.cool>0||a.show)return;
+ let hit;
+ if(a.mode==='roti')hit=Math.abs(a.cursor-a.center)<=a.width/2;
+ if(a.mode==='mozzie')hit=i===a.mosquito;
+ if(a.mode==='drinks'){
+  hit=i===a.order[a.index];
+  if(hit){
+   a.index++;a.buttons[i].classList.add('lit');a.flash=.14;
+   if(a.index<a.order.length){$('#miniPrompt').textContent=tr('repeatOrder')+' · '+a.index+'/'+a.order.length;return}
+  }
+ }
+ a.feedback=.6;
+ if(!hit){
+  a.chain=0;a.left-=2;$('#miniFeedback').textContent=tr('penalty');
+  if(a.left<=0){finishRound(false);return}
+ }else{
+  scoreRound();if(screen!=='play')return;
+  $('#miniFeedback').textContent='+'+100*a.chain
+ }
+ a.cool=.18;nextMini();roundHud();
+ if(a.mode==='roti')a.buttons[0].classList.add('lit')
+}
+function tickMini(dt){
+ const a=round;
+ a.cool=Math.max(0,a.cool-dt);a.clock+=dt;
+ if(a.feedback>0&&(a.feedback-=dt)<=0)$('#miniFeedback').textContent='';
+ if(a.mode==='roti'){
+  const v=a.clock*a.rule.speed*1.02%2;
+  a.cursor=v>1?2-v:v;$('#needle').style.left=a.cursor*100+'%';
+  if(!a.cool)a.buttons[0].classList.remove('lit')
+ }else if(a.mode==='drinks'){
+  if(a.show){
+   const pos=(a.clock-.35)/a.beat;
+   const lit=pos>=0&&pos%1<.73?a.order[Math.floor(pos)]??-1:-1;
+   if(a.lastLit!==lit){a.buttons.forEach((b,i)=>b.classList.toggle('lit',i===lit));a.lastLit=lit}
+   if(pos>=a.order.length){a.show=false;$('#miniPrompt').textContent=tr('repeatOrder')+' · 0/'+a.order.length}
+  }else if(a.flash>0&&(a.flash-=dt)<=0)a.buttons.forEach(b=>b.classList.remove('lit'))
+ }else if(a.clock>1.15/a.rule.speed){a.chain=0;nextMini()}
+ if(Math.floor(t*10)!==Math.floor((t-dt)*10))roundHud()
+}
+
 function arcade(){
  clearRound();active=false;setScreen('arcade');
- $('#events').replaceChildren(...Object.keys(games).map((mode,i)=>{
+ $('#difficulty').replaceChildren(...tiers.map((key,i)=>{
+  const btn=document.createElement('button');btn.textContent=tr(key);btn.className=i===settings.tier?'picked':'';
+  btn.onclick=()=>{settings.tier=i;save();arcade()};return btn
+ }));
+ $('#events').replaceChildren(...['hunt','relay','oyen','roti','drinks','mozzie'].map((mode,i)=>{
   const btn=document.createElement('button'),name=document.createElement('b'),info=document.createElement('small'),best=document.createElement('span');
-  name.textContent='0'+(i+1)+'  '+tr(mode);info.textContent=tr(mode+'Tip');
-  if(window.matchMedia?.('(pointer: coarse)').matches)info.textContent=info.textContent.replace(/Space|空格/g,tr('catch')).replace(/\bQ\b/g,tr('chirp')).replace(/\bF\b/g,tr('climb'));best.textContent=tr('bestRun')+' '+(state.records[mode]||'—');
+  const rule=rules(mode);
+  name.textContent='0'+(i+1)+'  '+tr(mode);info.textContent=tr(mode+'Tip').replace(String(games[mode].seconds),String(rule.seconds));
+  if(window.matchMedia?.('(pointer: coarse)').matches)info.textContent=info.textContent.replace(/Space|空格/g,tr('catch')).replace(/\bQ\b/g,tr('chirp')).replace(/\bF\b/g,tr('climb'));best.textContent=rule.seconds+'s · '+tr('bestRun')+' '+(state.records[rule.key]||'—');
   btn.append(best,name,info);btn.onclick=()=>beginRound(mode);return btn
  }))
 }
 function beginRound(mode){
- const rule=games[mode];
+ const rule=rules(mode);
  $('#touchCatch').classList.toggle('hidden',mode!=='hunt');
  $('#touchChirp').classList.toggle('hidden',mode!=='oyen');
  if(!round)previousPlay={p,n,heading,partition,floorF,ceilF,yaw,pitch,zoom,first,danger};
- round={mode,left:rule.seconds,count:0,score:0,chain:0,last:-10,target:rule.points[0],
+ round={mode,rule,left:rule.seconds,count:0,score:0,chain:0,last:-10,target:rule.points?.[0]||[0,0,0],
  cat:[3,.04,7],phase:'stalk',wait:2.6,aim:[0,.04,11],lure:0};
- active=true;loadHome();dividers=obstacles.filter(o=>o.h>3);
+ $('#mini').classList.toggle('hidden',!rule.mini);
+ $('#pauseGames').classList.remove('hidden');$('#hud').classList.toggle('tableGame',!!rule.mini);
+ if(rule.mini)paintMini();
+ active=true;if(!rule.mini)loadHome();dividers=obstacles.filter(o=>o.h>3);
  p=mode==='relay'?[0,.04,9.6]:[0,.04,11];n=[0,1,0];heading=floorF=[0,0,-1];
  yaw=0;pitch=.12;zoom=3;first=false;danger=0;partition=carry=tongue=null;insectPos=[];trail=[];eatenUntil=0;lastCatch=-1;
  $('#hud').classList.add('racing');$('#raceHud').classList.remove('hidden');$('#resetBtn').classList.add('hidden');
@@ -1035,16 +1187,17 @@ function beginRound(mode){
 function finishRound(win){
  const a=round;
  if(win)a.score+=Math.ceil(a.left)*10;
- state.records[a.mode]=Math.max(state.records[a.mode]||0,a.score);save();
- $('#roundName').textContent=tr(a.mode);$('#verdict').textContent=tr(win?'wonRun':'lostRun');
- $('#roundScore').textContent=(win?'★'.repeat(a.left>games[a.mode].seconds*.45?3:a.left>8?2:1)+' · ':'')+a.count+'/'+games[a.mode].goal+' · '+a.score+' pts · '+tr('bestRun')+' '+state.records[a.mode];
+ state.records[a.rule.key]=Math.max(state.records[a.rule.key]||0,a.score);save();
+ $('#roundName').textContent=tr(a.mode)+' · '+tr(tiers[a.rule.tier]);$('#verdict').textContent=tr(win?'wonRun':'lostRun');
+ $('#roundScore').textContent=(win?'★'.repeat(a.left>a.rule.seconds*.45?3:a.left>8?2:1)+' · ':'')+a.count+'/'+a.rule.goal+' · '+a.score+' pts · '+tr('bestRun')+' '+state.records[a.rule.key];
  setScreen('result')
 }
 function scoreRound(){
- const a=round,rule=games[a.mode];
+ const a=round,rule=a.rule;
  a.count++;a.chain=t-a.last<2?Math.min(4,a.chain+1):1;a.last=t;
  a.score+=100*a.chain;effect('catch');
  if(a.count===rule.goal){finishRound(true);return}
+ if(rule.mini)return;
  const target=rule.points[a.mode==='hunt'?Math.floor(a.count/3):a.count];
  if(target!==a.target){a.target=target;insectPos=[];eatenUntil=0}
  toast('+'+100*a.chain+(a.chain>1?'  ×'+a.chain:''),.65);roundHud()
@@ -1054,24 +1207,26 @@ function roundHud(){
  const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(angle*4/Math.PI)%8+8)%8];
  const near=V.len(q);
  $('#raceTime').textContent=Math.ceil(a.left)+'s';
- $('#raceProgress').textContent=a.count+'/'+games[a.mode].goal+'   ·   '+a.score+' pts';
+ $('#raceProgress').textContent=a.count+'/'+a.rule.goal+'   ·   '+a.score+' pts';
+ if(a.rule.mini)return;
  const warning=a.phase==='warn';
  const touch=window.matchMedia?.('(pointer: coarse)').matches;
  const chirpKey=touch?tr('chirp'):'Q',catchKey=touch?tr('catch'):'Space',dropKey=touch?tr('climb'):'F';
  $('#raceNav').style.color=warning?'#ff9978':'#c4f4d0';
- $('#raceNav').textContent=warning?'⚠ '+tr('dodge')+(a.lure<=t?' · '+chirpKey:''):a.mode==='hunt'&&near<1.65?catchKey+' · '+tr('catchHint'):
+ $('#raceNav').textContent=warning?'⚠ '+tr('dodge')+(a.lure<=t?' · '+chirpKey:''):a.mode==='hunt'&&near<a.rule.reach?catchKey+' · '+tr('catchHint'):
   arrow+' '+near.toFixed(1)+'m'+(q[1]>1.1?' · '+tr('upRun'):q[1]<-1.2?' · '+dropKey+' '+tr('downRun'):'')
 }
 function tickRound(dt){
  const a=round;
  a.left-=dt;if(a.left<=0){finishRound(false);return}
- if(a.mode!=='hunt'&&V.len(V.sub(p,a.target))<.88){scoreRound();if(screen!=='play')return}
+ if(a.rule.mini){tickMini(dt);return}
+ if(a.mode!=='hunt'&&V.len(V.sub(p,a.target))<a.rule.radius){scoreRound();if(screen!=='play')return}
  if(a.mode==='oyen'){
-  a.wait-=dt;
+  a.wait-=dt*a.rule.speed;
   if(a.phase==='stalk'){
    a.aim=[p[0],.04,p[2]];
    const delta=V.sub(a.aim,a.cat),dist=V.len(delta);
-   if(dist>1.6)a.cat=V.add(a.cat,V.mul(delta,dt*.9/dist));
+   if(dist>1.6)a.cat=V.add(a.cat,V.mul(delta,dt*.9*a.rule.speed/dist));
    if(a.wait<=0){a.phase='warn';a.wait=1.12;effect('chirp')}
   }else if(a.phase==='warn'&&a.wait<=0){
    a.phase='pounce';a.wait=.34;a.from=a.cat.slice()
@@ -1088,7 +1243,7 @@ function tickRound(dt){
  }
  if(Math.floor(t*10)!==Math.floor((t-dt)*10))roundHud()
 }
-$('#arcadeBtn').onclick=arcade;$('#arcadeBack').onclick=()=>setScreen('welcome');
+$('#pauseGames').onclick=arcade;$('#arcadeBtn').onclick=arcade;$('#arcadeBack').onclick=()=>setScreen('welcome');
 $('#retry').onclick=()=>beginRound(round.mode);$('#moreGames').onclick=arcade;
 
 function loadHome(){
@@ -1228,7 +1383,7 @@ function climbKey(){
  attach(w.axis,w.sign,w.edge,w.o);p[1]=Math.max(.45,...obstacles.filter(o=>o.h<3&&Math.abs(p[0]-o.x)<o.w&&Math.abs(p[2]-o.z)<o.d).map(o=>o.h+.15));updateHud()
 }
 function respawn(message){trail=[];partition=carry=null;p=[-4.78,.04,2.85];n=[0,1,0];floorF=[0,0,-1];heading=floorF.slice();yaw=-.45;pitch=.12;danger=0;hidden=t+5;distracted=t+5;if(dialogue)closeDialogue(false);toast(message,4);effect('thud');updateHud()}
-function catchBug(){if(round&&round.mode!=='hunt')return;if(screen!=='play'||dialogue||t-lastCatch<.55)return;lastCatch=t;let nearest=insectPos.map((x,i)=>({p:x,i,d:V.len(V.sub(x,p))})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<1.85){if(!round)state.caught++;eatenIndex=nearest.i;eatenUntil=t+1.2;tongue={start:V.add(p,V.mul(n,.08)),end:nearest.p.slice(),until:t+.16};if(round){scoreRound();return}effect('catch');toast(tr('caught'),1.4);save();updateHud();checkEnding()}else toast(tr('miss'),2)}
+function catchBug(){if(round&&round.mode!=='hunt')return;if(screen!=='play'||dialogue||t-lastCatch<.55)return;lastCatch=t;let nearest=insectPos.map((x,i)=>({p:x,i,d:V.len(V.sub(x,p))})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<(round?.rule.reach??1.85)){if(!round)state.caught++;eatenIndex=nearest.i;eatenUntil=t+1.2;tongue={start:V.add(p,V.mul(n,.08)),end:nearest.p.slice(),until:t+.16};if(round){scoreRound();return}effect('catch');toast(tr('caught'),1.4);save();updateHud();checkEnding()}else toast(tr('miss'),2)}
 function chirp(){
  if(!round&&screen==='play'&&!dialogue){
   const target=targets();if(target?.item?.action==='chirp'){effect('chirp');collect(target.item);return}
@@ -1301,7 +1456,11 @@ $('#chooseBtn').onclick=showLevels;$('#levelBack').onclick=()=>setScreen('welcom
 function start(){if(dialogue)closeDialogue(false);active=true;audioStart();setScreen('play');loadVoices();toast(tr('tutorial'),7);updateHud()}
 $('#startBtn').onclick=showLevels;$('#welcomeSettings').onclick=()=>{returnScreen='welcome';setScreen('settings')};$('#pauseSettings').onclick=()=>{returnScreen='pause';setScreen('settings')};$('#settingsClose').onclick=()=>{save();setScreen(returnScreen)};$('#pauseBtn').onclick=()=>setScreen('pause');$('#resumeBtn').onclick=()=>setScreen('play');$('#homeBtn').onclick=()=>{clearRound();active=false;setScreen('welcome')};$('#journalBtn').onclick=()=>{if(dialogue)closeDialogue(false);setScreen('journal')};$('#journalClose').onclick=()=>{setScreen('play');checkEnding()};$('#subtitle').onclick=()=>{if(t-dialogue?.opened>.45)closeDialogue(true)};$('#nextDay').onclick=nextLevel;$('#keepPlaying').onclick=()=>setScreen('play');$('#resetBtn').onclick=()=>{if(confirm(tr('storageReset'))){state.caught=0;state.finds=[];state.clues=[];state.solved=false;endingShown=false;tail=true;save();updateHud();if(active){respawn(tr('tutorial'));setScreen('play')}else setScreen('welcome')}};
 for(let [id,key,event] of [['uiLanguage','ui','change'],['subLanguage','sub','change'],['dualSubs','dual','change'],['voiceEnabled','voice','change'],['soundEnabled','sound','change'],['quality','quality','change'],['sensitivity','sensitivity','input']])$('#'+id).addEventListener(event,e=>{settings[key]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?Number(e.target.value):e.target.value;if(key==='voice'&&!settings.voice)stopVoice();updateAudio();updateText();save()});
-function action(key){if(key==='escape'){if(screen==='levels'){setScreen('welcome');return}if(dialogue){closeDialogue(false);return}if(screen==='play')setScreen('pause');else if(screen==='pause')setScreen('play');else if(screen==='journal'){setScreen('play');checkEnding()}else if(screen==='street')setScreen('play');else if(screen==='settings')setScreen(returnScreen);return}if(screen!=='play')return;if(round&&['m','j','t','e'].includes(key))return;if(key==='m')street();else if(key==='r'){yaw=0;pitch=.12;zoom=1.85}else if(key==='f')climbKey();else if(key==='e')interact();else if(key===' ')catchBug();else if(key==='q')chirp();else if(key==='c'){first=!first;updateHud()}else if(key==='t')dropTail();else if(key==='j'){if(dialogue)closeDialogue(false);setScreen('journal')}}
+function action(key){if(key==='escape'){if(screen==='result'){arcade();return}if(screen==='arcade'){setScreen('welcome');return}if(screen==='levels'){setScreen('welcome');return}if(dialogue){closeDialogue(false);return}if(screen==='play')setScreen('pause');else if(screen==='pause')setScreen('play');else if(screen==='journal'){setScreen('play');checkEnding()}else if(screen==='street')setScreen('play');else if(screen==='settings')setScreen(returnScreen);return}if(screen!=='play')return;if(round?.rule.mini){
+  if(key===' '&&round.mode==='roti')miniInput(0);
+  else if(/^[1-9]$/.test(key))miniInput(Number(key)-1);
+  return
+ }if(round&&['m','j','t','e'].includes(key))return;if(key==='m')street();else if(key==='r'){yaw=0;pitch=.12;zoom=1.85}else if(key==='f')climbKey();else if(key==='e')interact();else if(key===' ')catchBug();else if(key==='q')chirp();else if(key==='c'){first=!first;updateHud()}else if(key==='t')dropTail();else if(key==='j'){if(dialogue)closeDialogue(false);setScreen('journal')}}
 window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!e.repeat)action(k);if(screen==='play'&&!dialogue)keys.add(k)});window.addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());carry=null});window.addEventListener('blur',()=>{keys.clear();if(active&&screen==='play')setScreen('pause')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&screen==='play')setScreen('pause')});
 let canvas=$('#world');canvas.addEventListener('pointerdown',e=>{if(screen!=='play')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw+=dx*.012*settings.sensitivity;pitch=clamp(pitch-dy*.009*settings.sensitivity,-1.47,1.47);drag.x=e.clientX;drag.y=e.clientY});for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);canvas.addEventListener('wheel',e=>{if(screen!=='play'||first)return;e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.0016),.58,3.7)},{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1312,7 +1471,7 @@ function minimap(){if(round)return;const c=$('#minimap'),ctx=c.getContext('2d'),
  }for(const b of wild()){
  const [bx,by]=xy(b.p);ctx.fillStyle='#55ffdf';ctx.beginPath();ctx.arc(bx,by,4,0,Math.PI*2);ctx.fill()
  }let lp=xy(LIGHTS[light]);ctx.fillStyle='#ffe1a1';ctx.fillRect(lp[0]-3,lp[1]-3,6,6);const [x,y]=xy(p);ctx.fillStyle='#c9edb7';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c9edb7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+heading[0]*9,y+heading[2]*9);ctx.stroke()}
-function update(dt){t+=dt;hidden=Math.max(0,hidden);if(!tail&&t-lastTail>180){tail=true;toast(tr('regrown'));updateHud()}if(t>toastUntil)$('#toast').classList.remove('visible');
+function update(dt){t+=dt;if(round?.rule.mini){tickRound(dt);return}hidden=Math.max(0,hidden);if(!tail&&t-lastTail>180){tail=true;toast(tr('regrown'));updateHud()}if(t>toastUntil)$('#toast').classList.remove('visible');
  let b=basis(),f=b.f,r=b.r;moveAmount=0;
  if(!dialogue){let fw=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);const input=fw+','+side;
  if(carry&&carry.input!==input)carry=null;
@@ -1373,7 +1532,7 @@ function render(time,dt){
  if(active){PEOPLE.forEach((person,i)=>{let d=V.len(V.sub(person.pos,p)),pos=project([person.pos[0],1.94,person.pos[2]],renderer.vp,renderer.width,renderer.height),el=nameLabels[i];let visible=!round&&address[person.id]===home&&!dialogue&&pos&&d<4.5&&Math.hypot(pos[0]-renderer.width*.5,pos[1]-renderer.height*.5)>90&&pos[0]>15&&pos[0]<renderer.width-15&&pos[1]>70&&pos[1]<renderer.height-100;el.style.display=visible?'block':'none';if(visible){el.style.left=pos[0]+'px';el.style.top=pos[1]+'px';el.textContent=(state.clues.includes(person.id)?'✓ ':'◌ ')+person.name}})}
 }
 let mapElapsed=0;
-function loop(now){const realDt=(now-last)/1000||.016,dt=Math.min(realDt,.05);last=now;const play=active&&screen==='play';if(play)update(dt);let anim=play?t:active?t:now/1000*.3;try{if(play||screen==='welcome')render(anim,dt)}catch(e){console.error(e);$('#boot').style.display='grid';$('#boot').textContent='画面暂时中断，请刷新。Please reload. '+e.message;return}mapElapsed+=dt;if(mapElapsed>.12){mapElapsed=0;if(play&&!round)minimap()}fpsElapsed+=realDt;frames++;if(fpsElapsed>1){fpsValue=Math.round(frames/fpsElapsed);$('#fps').textContent=`${fpsValue} FPS · ${renderer.draws} draws · ${Math.round(renderer.vertices/3/1000)}k tris`;fpsElapsed=0;frames=0}requestAnimationFrame(loop)}
+function loop(now){const realDt=(now-last)/1000||.016,dt=Math.min(realDt,.05);last=now;const play=active&&screen==='play';if(play)update(dt);let anim=play?t:active?t:now/1000*.3;try{if((play&&!round?.rule.mini)||screen==='welcome')render(anim,dt)}catch(e){console.error(e);$('#boot').style.display='grid';$('#boot').textContent='画面暂时中断，请刷新。Please reload. '+e.message;return}mapElapsed+=dt;if(mapElapsed>.12){mapElapsed=0;if(play&&!round)minimap()}fpsElapsed+=realDt;frames++;if(fpsElapsed>1){fpsValue=Math.round(frames/fpsElapsed);$('#fps').textContent=`${fpsValue} FPS · ${renderer.draws} draws · ${Math.round(renderer.vertices/3/1000)}k tris`;fpsElapsed=0;frames=0}requestAnimationFrame(loop)}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}
 updateText();requestAnimationFrame(loop);
 
